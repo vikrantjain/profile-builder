@@ -68,6 +68,9 @@ Then install it from within Claude Code and activate:
 
 ## Quick Start
 
+To try the plugin before entering your own data, use the synthetic workspace in
+[`evals/sample-profile/`](evals/sample-profile/). [`evals/README.md`](evals/README.md) says how.
+
 1. **Initialize your profile** — run the `/profile-init` command in Claude Code:
 
    ```

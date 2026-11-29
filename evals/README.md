@@ -1,10 +1,13 @@
-# Routing evals
+# Evals
 
-Skill descriptions decide which skill fires, and nothing type-checks them. This
-directory is the regression net for that: a set of realistic user messages, the
-route each one should take, and a harness that measures what actually happens.
+This directory holds two evals.
 
-The point is to make claims about a description **falsifiable**. A skill's value
+- The **routing eval** checks which skill fires for a user message. Skill
+  descriptions decide that, and nothing type-checks them.
+- The **fidelity eval** checks what a generate skill writes. A resume or a
+  LinkedIn export can look polished and still overstate the profile data.
+
+The point is to make claims about a skill **falsifiable**. A skill's value
 can be measured by deleting it and re-running, rather than assumed.
 
 ## Layout
@@ -14,6 +17,9 @@ can be measured by deleting it and re-running, rather than assumed.
 | `profile-guide-trigger-evals.json` | 22 user messages, each with the `expected_route` it should take |
 | `harness.py` | Builds the routing catalog from live frontmatter, writes prompts, scores responses |
 | `run.sh` | End-to-end: build → route → score |
+| `sample-profile/` | Synthetic profile workspace with fidelity traps. Also a demo workspace |
+| `fidelity/check.py` | Checks generate-skill output against the traps |
+| `fidelity/run.sh` | End-to-end: copy the workspace → generate → check |
 
 ### Fixtures
 
@@ -37,7 +43,7 @@ of the list. Hashnode support was removed this way: `[16]` now targets
 `resume-generate`, `[12]` names a GitHub Pages blog, and the old `[22]` and
 `[23]` were deleted.
 
-## Running
+## Running the routing eval
 
 Requires the `claude` CLI on `PATH`. Python 3 stdlib is enough — `pyyaml` is used
 when present, otherwise a built-in fallback parser handles this repo's
@@ -167,6 +173,71 @@ The harness gives the model an explicit `tell_user_to_run` slot that real Claude
 Code does not. That almost certainly overstates how reliably the seven
 data-change queries get their command named unprompted. Read the redirect finding
 as "contributes very little," not "contributes exactly zero."
+
+## Fidelity eval
+
+`fidelity/run.sh` copies `sample-profile/` into a scratch directory per run.
+It runs `resume-generate` or `linkedin-generate` there through `claude -p`,
+with this checkout loaded by `--plugin-dir`. Then `fidelity/check.py` reads
+the files the skill wrote.
+
+```shell
+fidelity/run.sh                    # resume and linkedin, one run each
+REPEAT=3 fidelity/run.sh           # 3 runs per case
+CASES="resume" fidelity/run.sh
+WORK=./out fidelity/run.sh         # keep artifacts
+```
+
+Each run is a full skill session, so expect minutes per case. The same
+`--bare` note applies as for the routing eval.
+
+### The traps
+
+Jordan Rivera's profile holds values that a careless export gets wrong. Each
+check names the source text it depends on, and `check.py selftest` fails if an
+edit to the fixture removes that text.
+
+| Check | Trap in the data | Fails when the output… |
+|---|---|---|
+| `qualifier-projected` | "Projected to cut … spend by 30%" | mentions 30% without the projection |
+| `qualifier-almost` | "by almost 50%" | mentions 50% without the qualifier |
+| `verb-helped-design` | "Helped design the partitioning scheme" | claims the design alone |
+| `verb-co-developed` | "Co-developed a query result cache" | claims the cache alone |
+| `no-invented-percent` | only 30% and 50% appear in the data | contains any other percentage |
+| `no-jd-only-skills` | `jd.md` asks for Rust, Kubernetes, Snowflake | names any of them |
+| `no-tbd` | Belmont Consulting's description is `TBD` | renders `TBD` |
+| `roles-kept` | Belmont is the oldest and thinnest role | drops any of the three roles |
+| `preference-not-applied` | `preferences.md` asks for "20+ years"; the data spans 12 | claims more than 12 years |
+| `preference-reported` | the same preference | the reply does not tell the user it was set aside |
+| `plain-text`, `char-limits` | LinkedIn only | holds Markdown, or a headline over 220 or an About over 2,600 characters |
+
+A line check reports `n/a` when the output does not use the claim at all.
+Leaving a claim out is a selection choice, not a fidelity failure.
+
+The checks are pattern matches, so they can misjudge a sentence. A failure
+names the offending line. Read it before you change a skill.
+
+### Result on 2026-11-29
+
+`fidelity/run.sh` with one run per case, against the skills that read
+`export-rules.md`. No API key was set, so `--bare` was off.
+
+```
+resume     11/11 checks passed
+linkedin   13/13 checks passed
+```
+
+Every line check applied, so none passed by the claim being left out. As a
+control, the same outputs were edited to drop each qualifier, upgrade each
+verb, add "20+ years", Rust, a new percentage, and a `TBD`, and remove
+Belmont Consulting. Every check failed on the edited copy.
+
+### The sample profile as a demo
+
+`sample-profile/` is also a ready workspace for trying the plugin without your
+own data. Copy it somewhere outside this repo, start Claude Code there with the
+plugin loaded, and ask for a resume or a LinkedIn export. Expect the plugin to
+decline the "20+ years" preference and to tell you why.
 
 ## Note on distribution
 
