@@ -1,0 +1,9 @@
+{
+  "section": "languages",
+  "data": {
+    "languages": [
+      { "language": "English", "proficiency": "Native" },
+      { "language": "Spanish", "proficiency": "Fluent" }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "section": "identity",
+  "data": {
+    "full_name": "Jordan Rivera",
+    "title": "Staff Software Engineer",
+    "email": "jordan.rivera@example.com",
+    "location": "Chicago, US",
+    "github": "https://github.com/jrivera-dev",
+    "linkedin": "https://linkedin.com/in/jordan-rivera-example",
+    "years_of_experience": "12"
+  }
+}

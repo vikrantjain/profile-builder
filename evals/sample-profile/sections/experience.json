@@ -1,0 +1,81 @@
+{
+  "section": "experience",
+  "data": {
+    "experience": [
+      {
+        "title": "Staff Software Engineer",
+        "company": "Northwind Systems",
+        "location": "Chicago, US",
+        "type": "Full-time",
+        "start_date": "Mar 2021",
+        "description": [
+          "Technical lead for the data platform team of six engineers",
+          "Run the quarterly reliability review for data services"
+        ],
+        "projects": [
+          {
+            "name": "Kestrel event ingestion service",
+            "description": "Kafka-based service that ingests product events from all client apps",
+            "role": "contributor",
+            "tech_stack": ["Python", "Kafka", "PostgreSQL"],
+            "skills": ["Python", "Kafka"],
+            "contributions": [
+              "Helped design the partitioning scheme for the Kestrel event ingestion service",
+              "Wrote the replay tooling used during incident recovery"
+            ],
+            "impact": [
+              "Projected to cut ingestion infrastructure spend by 30% once fully rolled out"
+            ]
+          },
+          {
+            "name": "Billing reconciliation pipeline",
+            "description": "Nightly job that reconciles billing events against the ledger",
+            "role": "tech lead",
+            "tech_stack": ["Python", "Airflow", "PostgreSQL"],
+            "skills": ["Python", "Airflow", "SQL"],
+            "contributions": [
+              "Led the rewrite of the nightly billing reconciliation job"
+            ],
+            "impact": [
+              "Reduced nightly reconciliation runtime from 6 hours to 40 minutes"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Senior Software Engineer",
+        "company": "Lakeshore Analytics",
+        "location": "Chicago, US",
+        "type": "Full-time",
+        "start_date": "Jun 2016",
+        "end_date": "Feb 2021",
+        "description": [
+          "Backend engineer on the customer dashboards team"
+        ],
+        "projects": [
+          {
+            "name": "Dashboard query cache",
+            "description": "Result cache in front of the analytics query engine",
+            "tech_stack": ["Java", "Redis"],
+            "skills": ["Java", "Redis"],
+            "contributions": [
+              "Co-developed a query result cache for customer dashboards"
+            ],
+            "impact": [
+              "Cut p95 dashboard load time by almost 50%"
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Junior Developer",
+        "company": "Belmont Consulting",
+        "location": "Chicago, US",
+        "type": "Full-time",
+        "start_date": "Aug 2014",
+        "end_date": "May 2016",
+        "description": ["TBD"]
+      }
+    ]
+  }
+}

@@ -23,3 +23,9 @@ evals/out/
 
 # Claude Code local settings and session data
 .claude/
+
+# The synthetic eval fixture is tracked, although the rules above match it.
+# Outputs a demo run writes there stay ignored.
+!evals/sample-profile/profile-index.json
+!evals/sample-profile/preferences.md
+!evals/sample-profile/sections/

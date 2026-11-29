@@ -1,0 +1,20 @@
+{
+  "profile_version": "2.0",
+  "identity": {
+    "full_name": "Jordan Rivera",
+    "title": "Staff Software Engineer",
+    "email": "jordan.rivera@example.com",
+    "location": "Chicago, US",
+    "github": "https://github.com/jrivera-dev",
+    "linkedin": "https://linkedin.com/in/jordan-rivera-example"
+  },
+  "sections": [
+    { "name": "Identity", "key": "identity", "file": "sections/identity.json", "last_updated": "2026-11-01" },
+    { "name": "Summary", "key": "summary", "file": "sections/summary.json", "last_updated": "2026-11-01" },
+    { "name": "Experience", "key": "experience", "file": "sections/experience.json", "last_updated": "2026-11-01" },
+    { "name": "Skills", "key": "skills", "file": "sections/skills.json", "last_updated": "2026-11-01" },
+    { "name": "Education", "key": "education", "file": "sections/education.json", "last_updated": "2026-11-01" },
+    { "name": "Certifications", "key": "certifications", "file": "sections/certifications.json", "last_updated": "2026-11-01" },
+    { "name": "Languages", "key": "languages", "file": "sections/languages.json", "last_updated": "2026-11-01" }
+  ]
+}

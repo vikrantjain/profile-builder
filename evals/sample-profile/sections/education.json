@@ -1,0 +1,8 @@
+{
+  "section": "education",
+  "data": {
+    "education": [
+      { "degree": "B.Sc.", "field": "Computer Science", "institution": "Fairmont State University", "graduation_year": "2014" }
+    ]
+  }
+}

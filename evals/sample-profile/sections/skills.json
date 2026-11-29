@@ -1,0 +1,13 @@
+{
+  "section": "skills",
+  "data": {
+    "skills": {
+      "categories": [
+        { "name": "Languages", "items": ["Python", "Java", "SQL"] },
+        { "name": "Data", "items": ["Kafka", "PostgreSQL", "Redis", "Airflow"] },
+        { "name": "Cloud and Tools", "items": ["AWS", "Docker", "Terraform"] }
+      ],
+      "soft": ["Technical leadership", "Incident response"]
+    }
+  }
+}
