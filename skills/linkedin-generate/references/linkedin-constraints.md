@@ -48,7 +48,7 @@
 
 - **Headline**: Construct a positioning statement — not a trimmed job title. See Headline Strategy below.
 - **About**: Write in first person with a narrative structure. Do not restate `summary.json`. See About Strategy below.
-- **Experience descriptions**: Start each bullet with an accurate action verb that reflects the actual contribution scope (e.g., "designed", "led", "co-developed" — not inflated verbs like "secured" or "delivered" when the source says "designed" or "helped develop"). Quantify achievements where the source data includes numbers, but preserve any qualifiers from the source (e.g., "projected", "expected", "targeted", "estimated", "almost") — do not present estimates or projections as delivered results.
+- **Experience descriptions**: Start each bullet with an action verb. Quantify achievements where the source data includes numbers. Verbs, numbers, and qualifiers follow the "Content Fidelity" rules in `${CLAUDE_PLUGIN_ROOT}/export-rules.md`.
 - **Skills**: Curate for impact and searchability — not a complete list. See Skills Strategy below.
 
 ## Skills Strategy for LinkedIn Impact

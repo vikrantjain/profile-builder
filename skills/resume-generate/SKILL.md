@@ -122,24 +122,12 @@ having seen everything.
 
 ### 3. Apply Presentation Preferences
 
-Read `preferences.md` from the workspace root. If it exists:
+Read `${CLAUDE_PLUGIN_ROOT}/export-rules.md` and follow its "Presentation
+Preferences" rules for generating. This skill's platform section is
+`## Resume`.
 
-1. Read the `## Global` section — these apply to all exports.
-2. Read the `## Resume` section (if present) — these are resume-specific.
-3. Treat each preference as a binding directive during content transformation.
-   Examples: "present experience as 20+ years" → use that framing; "don't
-   highlight patents" → de-emphasize or omit; tone directives → adjust writing
-   style accordingly.
-4. Resume-specific preferences take precedence over global if they conflict.
-5. When a preference conflicts with job-description tailoring (steps 4–5),
-   the preference wins — it reflects the user's deliberate intent.
-6. A preference shapes presentation. It never changes a fact. If a preference
-   would state something the profile data contradicts, follow the data. For
-   example, "present experience as 20+ years" does not apply when the
-   experience entries span 12 years. Tell the user which preference was not
-   applied, and why.
-
-If `preferences.md` does not exist, proceed with default behavior.
+When a preference conflicts with job-description tailoring (steps 4–5), the
+preference wins. It reflects the user's deliberate intent.
 
 ### 4. Analyze the Target Role
 
@@ -207,9 +195,8 @@ should sound like the candidate. Light editing for clarity, brevity, or
 active voice is fine. Wholesale rewording to match JD vocabulary is the
 signature of a tailored resume and erodes credibility.
 
-**TBD filtering.** Profile data may contain `TBD` as a placeholder value.
-Silently skip any value that is exactly `TBD`. If all items in a list are
-`TBD`, omit that list/block entirely.
+**Fidelity.** Follow the "TBD Values" and "Content Fidelity" rules in
+`export-rules.md`.
 
 #### Professional Summary
 
@@ -361,16 +348,8 @@ apply formatting and acronym rules.
 ### 6. Verify the Draft
 
 Before writing either file, check the drafted content and revise it if any
-check fails:
-
-**Content fidelity** — For every quantified claim, verify it exists in the
-source profile data. For every achievement that was qualified in the source
-(projected, expected, targeted, estimated, almost), confirm the qualifier is
-preserved — do not present projections as delivered results. For every action
-verb, confirm it matches the actual contribution scope — "designed" should not
-become "delivered", "helped develop" should not become "built." For every
-tool or framework mentioned in connection with a specific achievement, verify
-it appears in that project's `skills` or `tech_stack` — not a different project within the same role.
+check fails. Run the two checks in "Verify Before Writing" in
+`export-rules.md` first, then these:
 
 **Tailoring honesty test** — Re-read the resume imagining the candidate sent
 it for a *different but plausible* role with no edits. Does it still read as
@@ -393,12 +372,6 @@ roughly a third, demote it: keep it in the skills list and in the bullets
 where it applied, but pull it out of the summary/lead position. The rule
 governs anchoring, not inclusion — a minority-share tool still belongs
 wherever it was genuinely used.
-
-**Preferences compliance** — Re-read the applicable preferences and verify each
-one is reflected in the generated content. If any preference was missed or
-contradicted, revise before proceeding. The exception is a preference set
-aside because the data contradicts it (step 3). That one stays unapplied, and
-the user is told.
 
 **Narrative coherence** — Read the resume top to bottom. Does it read as a
 coherent professional record? Are there jarring jumps, redundant bullets, or
@@ -478,5 +451,6 @@ Before finishing, verify:
 
 ## Reference Files
 
+- **`${CLAUDE_PLUGIN_ROOT}/export-rules.md`** — TBD handling, presentation preferences, content fidelity, and pre-write checks shared by every export and review skill
 - **`${CLAUDE_PLUGIN_ROOT}/skills/resume-generate/references/resume-conventions.md`** — Length rules, section order, tailoring strategy, ATS guidelines
 - **`${CLAUDE_PLUGIN_ROOT}/skills/resume-generate/references/json-resume-schema.md`** — JSON Resume schema field mapping

@@ -93,21 +93,9 @@ running `/profile-init` or `/profile-section` to generate them.
 
 ### 3. Apply Presentation Preferences
 
-Read `preferences.md` from the workspace root. If it exists:
-
-1. Read the `## Global` section — these apply to all exports.
-2. Read the `## GitHub` section (if present) — these are GitHub-specific.
-3. Treat each preference as a binding directive during content transformation.
-   Examples: "present experience as 20+ years" → use that framing; "don't
-   highlight patents" → omit; tone directives → adjust writing style.
-4. GitHub-specific preferences take precedence over global if they conflict.
-5. A preference shapes presentation. It never changes a fact. If a preference
-   would state something the profile data contradicts, follow the data. For
-   example, "present experience as 20+ years" does not apply when the
-   experience entries span 12 years. Tell the user which preference was not
-   applied, and why.
-
-If `preferences.md` does not exist, proceed with default behavior.
+Read `${CLAUDE_PLUGIN_ROOT}/export-rules.md` and follow its "Presentation
+Preferences" rules for generating. This skill's platform section is
+`## GitHub`.
 
 ### 4. Determine GitHub Username
 
@@ -116,17 +104,9 @@ This is needed for linking to repositories and for the profile repo name.
 
 ### 5. Generate README Content
 
-**TBD filtering:** Profile data may contain `TBD` as a placeholder value in
-any field (indicating data not yet filled in by the user). When rendering
-output, silently skip any value that is exactly `TBD` — do not render it.
-If all items in a list are `TBD`, omit that list/block entirely.
-
-**Content fidelity:** The README must be accurate to the source data. If an
-impact value is qualified in the source (e.g., "projected", "estimated"),
-retain that qualifier. Use verbs that reflect what the person actually did —
-"designed", "contributed to", "maintained" — not inflated verbs that imply
-sole ownership of a team effort. Developers who read your README may also read
-your commit history; inflated claims erode credibility fast in this audience.
+Follow the "TBD Values" and "Content Fidelity" rules in `export-rules.md`.
+Fidelity matters here because developers who read the README may also read the
+commit history. An inflated claim loses this audience fast.
 
 Consult `${CLAUDE_PLUGIN_ROOT}/skills/github-generate/references/github-readme-conventions.md`
 for formatting conventions, badge syntax, layout patterns, and stats widgets.
@@ -246,18 +226,8 @@ should be minimal.
 
 ### 6. Verify Before Writing
 
-Before writing output, run two checks and revise if either fails:
-
-**Content fidelity spot-check** — Scan every quantified claim and action
-verb in the output. Does anything overstate the source? Are any qualifiers
-dropped? Were contributions attributed to the right projects? This is a
-fast pass — focus on the areas most prone to drift.
-
-**Preferences compliance** — Re-read the applicable preferences and verify
-each one is reflected in the generated content. If any preference was missed
-or contradicted, revise before proceeding. The exception is a preference set
-aside because the data contradicts it (step 3). That one stays unapplied, and
-the user is told.
+Run the two checks in "Verify Before Writing" in `export-rules.md`, and
+revise the README if either fails.
 
 ### 7. Write Output
 
@@ -292,4 +262,5 @@ Before finishing, verify:
 
 ## Reference Files
 
+- **`${CLAUDE_PLUGIN_ROOT}/export-rules.md`** — TBD handling, presentation preferences, content fidelity, and pre-write checks shared by every export and review skill
 - **`${CLAUDE_PLUGIN_ROOT}/skills/github-generate/references/github-readme-conventions.md`** — Badge catalog, layout patterns, stats widgets, and formatting best practices

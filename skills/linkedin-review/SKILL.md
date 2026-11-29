@@ -131,23 +131,9 @@ but master-profile-informed insights will be limited.
 
 #### 2.3 Load Presentation Preferences
 
-Read `preferences.md` from the workspace root. If it exists:
-
-1. Read `## Global` — applies to all reviews.
-2. Read `## LinkedIn` (if present) — LinkedIn-specific overrides.
-3. Adjust review criteria:
-   - De-emphasized sections: don't flag as needing improvement.
-   - Tone preferences: evaluate content against the user's preferred tone.
-   - Data reframing (e.g., "20+ years"): evaluate against that framing
-     when the profile data supports it. When the data contradicts it,
-     evaluate against the data. Say in the report which preference was set
-     aside, and why. A preference shapes presentation. It never changes a
-     fact.
-4. LinkedIn-specific preferences take precedence over global on conflicts.
-
-If `preferences.md` does not exist, use default review criteria and note
-in the report header: "No preferences file found — using default review
-criteria." This makes it visible to the user that preferences were checked.
+Read `${CLAUDE_PLUGIN_ROOT}/export-rules.md` and follow its "Presentation
+Preferences" rules for reviewing. This skill's platform section is
+`## LinkedIn`.
 
 #### 2.4 Quality Review
 
@@ -298,13 +284,9 @@ Honors & Awards) get quality review only, no gap check.
 
 #### 2.6 Verify Preferences Compliance
 
-Before generating the report, re-read applicable preferences and verify:
-
-- Suggestions align with the user's tone and framing preferences.
-- Rewrite suggestions reflect the user's preferred style.
-- De-emphasized sections are not flagged as needing work.
-
-If any preference is missed or contradicted, adjust before proceeding.
+Before generating the report, run the review checks in "Verify Before Writing"
+in `export-rules.md`. If any preference is missed or contradicted, adjust
+before proceeding.
 
 #### 2.7 Generate Review Report
 
@@ -370,5 +352,6 @@ Before finishing, verify:
 
 ## Reference Files
 
+- **`${CLAUDE_PLUGIN_ROOT}/export-rules.md`** — TBD handling, presentation preferences, content fidelity, and pre-write checks shared by every export and review skill
 - **`${CLAUDE_PLUGIN_ROOT}/skills/linkedin-review/references/scrape-recipe.md`** — Full Playwright capture procedure: auth handling, snapshots, expand-and-capture steps, section-file table
 - **`${CLAUDE_PLUGIN_ROOT}/skills/linkedin-generate/references/linkedin-constraints.md`** — LinkedIn field limits and formatting rules

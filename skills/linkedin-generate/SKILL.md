@@ -81,22 +81,9 @@ running `/profile-init` or `/profile-section` to generate them.
 
 ### 3. Apply Presentation Preferences
 
-Read `preferences.md` from the workspace root. If it exists:
-
-1. Read the `## Global` section — these apply to all exports.
-2. Read the `## LinkedIn` section (if present) — these are LinkedIn-specific.
-3. Treat each preference as a binding directive during content transformation.
-   Examples: "present experience as 20+ years" → use that framing; "don't
-   highlight patents" → de-emphasize or omit; tone directives → adjust writing
-   style accordingly.
-4. LinkedIn-specific preferences take precedence over global if they conflict.
-5. A preference shapes presentation. It never changes a fact. If a preference
-   would state something the profile data contradicts, follow the data. For
-   example, "present experience as 20+ years" does not apply when the
-   experience entries span 12 years. Tell the user which preference was not
-   applied, and why.
-
-If `preferences.md` does not exist, proceed with default behavior.
+Read `${CLAUDE_PLUGIN_ROOT}/export-rules.md` and follow its "Presentation
+Preferences" rules for generating. This skill's platform section is
+`## LinkedIn`.
 
 ### 4. Apply LinkedIn Constraints
 
@@ -109,21 +96,11 @@ Consult `${CLAUDE_PLUGIN_ROOT}/skills/linkedin-generate/references/linkedin-cons
 
 ### 5. Transform Content
 
-This is where profile data becomes LinkedIn positioning. Two principles govern
-every transformation:
-
-**Content fidelity** — LinkedIn content must be accurate to the source data.
-If an impact value is qualified in the source (e.g., "projected", "expected",
-"targeted", "estimated", "almost"), retain that qualifier. Use the verb that
-reflects what the person actually did — "designed", "co-developed", "led
-architecture for" — not an inflated verb that implies sole ownership or
-completed delivery. This matters because recruiters and hiring managers will
-ask about these claims in interviews; inflated content creates a credibility
-gap the user has to close.
-
-**TBD filtering** — Profile data may contain `TBD` as a placeholder value.
-Silently skip any value that is exactly `TBD`. If all items in a list are
-`TBD`, omit that list/block entirely.
+This is where profile data becomes LinkedIn positioning. Follow the "TBD
+Values" and "Content Fidelity" rules in `export-rules.md` for every field.
+Fidelity matters on LinkedIn because recruiters and hiring managers ask about
+these claims in interviews. An inflated claim leaves a credibility gap the user
+has to close.
 
 For each target LinkedIn field:
 
@@ -266,18 +243,8 @@ domain adds little here.
 
 ### 6. Verify Before Writing
 
-Before writing output, run two checks and revise content if either fails:
-
-**Content fidelity spot-check** — Scan every quantified claim and action verb
-in the output. Do any verbs overstate the source? Are any qualifiers dropped?
-This is a fast pass against the principle stated in step 5 — not a re-read of
-every rule, just a focused check on the areas most prone to drift.
-
-**Preferences compliance** — Re-read the applicable preferences and verify each
-one is reflected in the generated content. If any preference was missed or
-contradicted, revise the content before proceeding. The exception is a
-preference set aside because the data contradicts it (step 3). That one stays
-unapplied, and the user is told.
+Run the two checks in "Verify Before Writing" in `export-rules.md`, and
+revise the content if either fails.
 
 ### 7. Write Output
 
@@ -335,4 +302,5 @@ Before finishing, verify:
 
 ## Reference Files
 
+- **`${CLAUDE_PLUGIN_ROOT}/export-rules.md`** — TBD handling, presentation preferences, content fidelity, and pre-write checks shared by every export and review skill
 - **`${CLAUDE_PLUGIN_ROOT}/skills/linkedin-generate/references/linkedin-constraints.md`** — Character limits, formatting rules, section mapping, and best practices

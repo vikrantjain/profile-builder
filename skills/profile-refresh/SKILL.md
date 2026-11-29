@@ -382,17 +382,6 @@ If **all** sources for a target section fail, do not overwrite the existing
 section file. Inform the user that the refresh could not complete and the
 previous data is preserved.
 
-## Merge Strategy Summary
-
-| Scenario | Action |
-|----------|--------|
-| New entry in source, not in profile | Add (prepend). New open_source projects get `tech_stack` from language + topics + README. |
-| Existing open_source entry (in both) | Leave untouched (default). Opt-in re-refresh per Section 5. |
-| Existing blog entry (in both) | Update factual fields from API; preserve manual `excerpt` enrichments |
-| Entry in profile, not in source | Keep (never auto-remove) |
-| Duplicate URLs across sources | Deduplicate, prefer the richer entry |
-| All sources failed | Preserve existing section file unchanged |
-
 ## Output Checklist
 
 Before finishing, verify:

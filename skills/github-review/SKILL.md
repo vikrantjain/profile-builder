@@ -112,23 +112,9 @@ insights will be limited.
 
 ### 3. Load Presentation Preferences
 
-Read `preferences.md` from the workspace root. If it exists:
-
-1. Read `## Global` — applies to all reviews.
-2. Read `## GitHub` (if present) — GitHub-specific overrides.
-3. Adjust review criteria:
-   - De-emphasized sections: don't flag as needing improvement.
-   - Tone preferences: evaluate content against the user's preferred tone.
-   - Data reframing (e.g., "20+ years"): evaluate against that framing
-     when the profile data supports it. When the data contradicts it,
-     evaluate against the data. Say in the report which preference was set
-     aside, and why. A preference shapes presentation. It never changes a
-     fact.
-4. GitHub-specific preferences take precedence over global on conflicts.
-
-If `preferences.md` does not exist, use default review criteria and note in
-the report header: "No preferences file found — using default review
-criteria."
+Read `${CLAUDE_PLUGIN_ROOT}/export-rules.md` and follow its "Presentation
+Preferences" rules for reviewing. This skill's platform section is
+`## GitHub`.
 
 ### 4. Quality Review
 
@@ -229,13 +215,9 @@ intentionally omitted. Exclude any master profile value that is exactly
 
 ### 6. Verify Preferences Compliance
 
-Before generating the report, re-read applicable preferences and verify:
-
-- Suggestions align with the user's tone and framing preferences.
-- Rewrite suggestions reflect the user's preferred style.
-- De-emphasized sections are not flagged as needing work.
-
-If any preference is missed or contradicted, adjust before proceeding.
+Before generating the report, run the review checks in "Verify Before Writing"
+in `export-rules.md`. If any preference is missed or contradicted, adjust
+before proceeding.
 
 ### 7. Generate Review Report
 
@@ -286,4 +268,5 @@ Before finishing, verify:
 
 ## Reference Files
 
+- **`${CLAUDE_PLUGIN_ROOT}/export-rules.md`** — TBD handling, presentation preferences, content fidelity, and pre-write checks shared by every export and review skill
 - **`${CLAUDE_PLUGIN_ROOT}/skills/github-generate/references/github-readme-conventions.md`** — GitHub README conventions and badge syntax

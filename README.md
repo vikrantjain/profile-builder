@@ -209,41 +209,7 @@ Store persistent preferences that affect how exports and reviews are generated:
 
 Preferences are saved to `preferences.md` and grouped by scope (Global, LinkedIn, Resume, GitHub).
 
-## Project Structure
-
-```
-.claude-plugin/
-  plugin.json                          ← Plugin manifest
-  marketplace.json                     ← Self-hosted single-plugin marketplace
-commands/
-  profile-init.md                      ← /profile-init command
-  profile-validate.md                  ← /profile-validate command
-  linkedin-rec.md                      ← /linkedin-rec command
-skills/
-  profile-guide/SKILL.md               ← Orientation & next-step guidance
-  profile-section/SKILL.md             ← Generate/update a single section
-  profile-refresh/SKILL.md             ← Fetch latest from external platforms
-    references/                        ← Fetch recipes (github.md, devto.md, rss.md)
-  profile-assemble/SKILL.md            ← Stitch sections into full profile
-  profile-preferences/SKILL.md         ← Manage presentation preferences
-  linkedin-generate/SKILL.md           ← Generate LinkedIn content
-    references/                        ← LinkedIn field limits and formatting rules
-  resume-generate/SKILL.md             ← Generate tailored resume
-    references/                        ← Resume conventions + JSON Resume schema mapping
-  github-generate/SKILL.md             ← Generate GitHub README
-    references/                        ← README conventions and badge syntax
-  linkedin-review/SKILL.md             ← Review LinkedIn profile
-    references/                        ← Playwright scrape recipe
-  github-review/SKILL.md               ← Review GitHub profile
-evals/                                 ← Routing evals for skill descriptions (dev-only)
-  profile-guide-trigger-evals.json     ← Eval queries + expected routes
-  harness.py, run.sh                   ← Build catalog → route → score
-profile-template.md                    ← Canonical profile schema
-profile-layout.md                      ← Markdown rendering template (used by profile-assemble)
-profile-index-template.md              ← JSON schema for profile-index.json
-CLAUDE.md                              ← Project instructions for Claude Code
-.mcp.json                              ← MCP server config (Playwright)
-```
+## Development
 
 `evals/` is development tooling, not a runtime component. Claude Code discovers
 `skills/`, `commands/`, `agents/`, `hooks/`, and `.mcp.json`, and `evals/` is

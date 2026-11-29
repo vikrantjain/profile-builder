@@ -17,6 +17,9 @@ Breaking any of these produces output that looks correct.
   which section, each section's display `name` and `.json` output path, and the JSON
   envelope, TBD, and no-Markdown-in-values conventions. Read it rather than restating it
   elsewhere. Where a skill and the template disagree, the template wins.
+- **Rules shared by the generate and review skills live in `export-rules.md`.** It holds TBD
+  handling, preference loading, the preference-versus-facts rule, and content fidelity. Change
+  a rule there. A copy added to one skill drifts from the others.
 - **The profile is a canonical data layer.** Sources are collected once into
   `sections/*.json`, and every downstream consumer reads those files directly. No generate,
   review, or assemble skill re-scrapes a source or calls `profile-refresh`.
