@@ -105,30 +105,33 @@ def norm(s):
 def build_catalog(condition):
     """Render the plugin's skills and commands as a routing catalog.
 
-    Skills split on `disable-model-invocation`: those carrying it can only be
-    typed by the user, so the model must recommend them rather than call them.
-    Getting that split right is the whole point -- it is what lets the score
-    distinguish "routed correctly" from "did the write itself".
+    Skills and commands both split on `disable-model-invocation`: those carrying
+    it can only be typed by the user, so the model must recommend them rather
+    than call them. A command without the flag is model-invocable, exactly like
+    a skill. Getting that split right is the whole point -- it is what lets the
+    score distinguish "routed correctly" from "did the write itself".
     """
     auto, explicit = [], []
+    entries = []
     for path in sorted(glob.glob(os.path.join(ROOT, "skills", "*", "SKILL.md"))):
         with open(path) as fh:
             fm = frontmatter(fh.read())
-        name, desc = fm.get("name", ""), norm(fm.get("description"))
+        entries.append((fm.get("name", ""), fm))
+    for path in sorted(glob.glob(os.path.join(ROOT, "commands", "*.md"))):
+        with open(path) as fh:
+            fm = frontmatter(fh.read())
+        entries.append((os.path.basename(path)[:-3], fm))
+
+    for name, fm in entries:
         if not name:
             continue
         if condition == "ablated" and name == ABLATE:
             continue
+        desc = norm(fm.get("description"))
         if fm.get("disable-model-invocation"):
             explicit.append(f"- /{name}: {desc}")
         else:
             auto.append(f"- {name}: {desc}")
-
-    for path in sorted(glob.glob(os.path.join(ROOT, "commands", "*.md"))):
-        with open(path) as fh:
-            fm = frontmatter(fh.read())
-        name = os.path.basename(path)[:-3]
-        explicit.append(f"- /{name}: {norm(fm.get('description'))}")
 
     return "\n".join(
         ["AUTO-INVOCABLE SKILLS (you may invoke these yourself when the description matches):"]
@@ -182,6 +185,18 @@ def parse_response(text):
     return "NONE"
 
 
+def majority(routes):
+    """The most common route, or "TIE" when two routes share the top count.
+
+    A tie must not score as a hit: picking one side by sort order would turn a
+    coin flip into a pass.
+    """
+    counts = {r: routes.count(r) for r in set(routes)}
+    best = max(counts.values())
+    leaders = [r for r, n in counts.items() if n == best]
+    return leaders[0] if len(leaders) == 1 else "TIE"
+
+
 def collect(outdir, condition, idx):
     """All responses for one (condition, query), across repeat runs."""
     routes = []
@@ -214,7 +229,7 @@ def score(outdir, conditions):
             uniq = sorted(set(routes), key=str)
             if len(uniq) > 1:
                 flaky.append((i, c, routes))
-            top = max(uniq, key=routes.count)
+            top = majority(routes)
             if top == expected:
                 hits[c] += 1
             mark = " *" if len(uniq) > 1 else ("" if top == expected else " !")
@@ -240,8 +255,8 @@ def score(outdir, conditions):
         for c in present[1:]:
             diffs = [i for i in range(total)
                      if collect(outdir, base, i) and collect(outdir, c, i)
-                     and max(set(collect(outdir, base, i)), key=collect(outdir, base, i).count)
-                     != max(set(collect(outdir, c, i)), key=collect(outdir, c, i).count)]
+                     and majority(collect(outdir, base, i))
+                     != majority(collect(outdir, c, i))]
             print(f"\n{base} vs {c}: {len(diffs)}/{total} routing outcomes differ"
                   + (f" -- queries {diffs}" if diffs else ""))
             for i in diffs:

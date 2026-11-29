@@ -52,9 +52,20 @@ WORK=./out ./run.sh         # keep artifacts instead of using a temp dir
 
 Conditions are `current` (every skill as it exists on disk) and `ablated`
 (identical, minus `profile-guide`). Each call runs from an empty scratch
-directory, so the model sees only the catalog in the prompt — running from the
-repo would pick up `CLAUDE.md` and score the project instructions instead of the
+directory, so the model sees only the catalog in the prompt. A run from the repo
+would pick up `CLAUDE.md` and score the project instructions instead of the
 descriptions under test.
+
+Each call also passes `--disable-slash-commands`. Without it, an enabled copy of
+this plugin would show the real `profile-guide` to the ablated condition. When
+`ANTHROPIC_API_KEY` is set, the call adds `--bare`, which also drops your global
+`CLAUDE.md` and auto-memory. `--bare` never reads OAuth credentials. Without an
+API key, the global `CLAUDE.md` still loads, and `run.sh` prints a note saying so.
+
+The catalog splits skills and commands the same way. An entry with
+`disable-model-invocation: true` is listed as user-typed. Any other entry is
+model-invocable, and that includes a command without the flag. Results recorded
+before this split listed every command as user-typed.
 
 Inspect a catalog without spending calls:
 
@@ -132,6 +143,24 @@ says to use it instead of auto-memory. The result was unchanged: current
 not offer auto-memory as a route, so this run cannot measure whether the
 new clause wins against it.
 
+## Result on 2026-11-29
+
+This run used the catalog that splits commands on `disable-model-invocation`.
+`/profile-init` was gated in the same change. Calls passed
+`--disable-slash-commands`. No API key was set, so `--bare` was off and the
+global `CLAUDE.md` loaded.
+
+```
+REPEAT=5 (both)   current 22/22, 0 flaky
+                  ablated 19/22, differing queries: [6, 7, 8]
+```
+
+The ablated routes changed on two of the three guidance queries. `[07]` now
+goes to `/profile-init` 4 of 5 times and to `resume-generate` once. `[08]`
+now invokes `profile-validate` directly, because the command is
+model-invocable in this catalog. The finding still holds: without
+`profile-guide`, all three route without checking the project's state.
+
 ### Caveat
 
 The harness gives the model an explicit `tell_user_to_run` slot that real Claude
@@ -142,6 +171,7 @@ as "contributes very little," not "contributes exactly zero."
 ## Note on distribution
 
 Plugins are copied wholesale to `~/.claude/plugins/cache`, so this directory does
-land on installing machines. It is inert — only `skills/`, `commands/`, `agents/`,
-and `hooks/` are discovered, so nothing here enters anyone's context. There is no
+land on installing machines. It is inert. Claude Code discovers `skills/`,
+`commands/`, `agents/`, `hooks/`, and `.mcp.json`, and nothing in `evals/` is
+among them, so nothing here enters anyone's context. There is no
 packaging exclude mechanism in the plugin spec; the cost is a few KB on disk.

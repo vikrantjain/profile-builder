@@ -36,16 +36,28 @@ done
 # $WORK/clean is an empty scratch dir. Run from there so the model sees only the
 # catalog in the prompt -- a run from the repo would pick up CLAUDE.md and score
 # the project instructions rather than the skill descriptions under test.
+# --disable-slash-commands hides every installed skill, including this plugin's
+# own if it is enabled, which would otherwise leak profile-guide into the
+# ablated condition. --bare also drops the global CLAUDE.md and auto-memory,
+# but it authenticates only with an API key, so it is used only when one is set.
+ISOLATE="--disable-slash-commands"
+if [ -n "${ANTHROPIC_API_KEY:-}" ]; then
+  ISOLATE="$ISOLATE --bare"
+else
+  echo "note: ANTHROPIC_API_KEY unset, so --bare is off and ~/.claude/CLAUDE.md still loads" >&2
+fi
+
 run_one() {
   local job="$1" prompt="${1%%.rep*}"
   cd "$WORK/clean"
-  claude -p < "$WORK/run/$prompt.prompt" > "$WORK/out/$job.json" 2>"$WORK/out/$job.err" || true
+  # shellcheck disable=SC2086  # ISOLATE is a flag list and must split
+  claude -p $ISOLATE < "$WORK/run/$prompt.prompt" > "$WORK/out/$job.json" 2>"$WORK/out/$job.err" || true
 }
 export -f run_one
-export WORK
+export WORK ISOLATE
 
 echo "running $(wc -l < "$WORK/jobs.txt") calls (concurrency $PAR)..."
-xargs -a "$WORK/jobs.txt" -P "$PAR" -I{} bash -c 'run_one "$@"' _ {} || true
+xargs -P "$PAR" -I{} bash -c 'run_one "$@"' _ {} < "$WORK/jobs.txt" || true
 
 echo
 python3 "$HERE/harness.py" score "$WORK/out" "${CONDS[@]}"
