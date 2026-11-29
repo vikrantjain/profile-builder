@@ -66,6 +66,7 @@ single-field requests:
 | Certifications | certifications |
 | Patents | patents |
 | Languages | languages |
+| Publications | blogs, identity, summary |
 
 ### 2. Read Profile Sections
 
@@ -89,6 +90,11 @@ Read `preferences.md` from the workspace root. If it exists:
    highlight patents" → de-emphasize or omit; tone directives → adjust writing
    style accordingly.
 4. LinkedIn-specific preferences take precedence over global if they conflict.
+5. A preference shapes presentation. It never changes a fact. If a preference
+   would state something the profile data contradicts, follow the data. For
+   example, "present experience as 20+ years" does not apply when the
+   experience entries span 12 years. Tell the user which preference was not
+   applied, and why.
 
 If `preferences.md` does not exist, proceed with default behavior.
 
@@ -122,7 +128,7 @@ Silently skip any value that is exactly `TBD`. If all items in a list are
 For each target LinkedIn field:
 
 - Write plain text. LinkedIn renders no Markdown, so use `•` for bullets.
-- Track each field's character count. Step 7 records it in the file header.
+- Track each field's character count. Step 8 reports it to the user.
 
 #### Headline
 
@@ -158,8 +164,8 @@ regardless of seniority level.
 **Coverage.** Every project with quantifiable impact, business results,
 international exposure, or methodology significance should be visible in its
 role's entry. Lower-signal projects can share a bullet (e.g., "Designed
-services integration layers for financial systems including the Child Trust
-Fund and GFAS"). As a rough guide, a role usually needs about one bullet per
+integration layers for payment systems including Acme Billing and Acme
+Ledger"). As a rough guide, a role usually needs about one bullet per
 two projects. Use that figure to catch an under-covered role, not as a quota
 to meet. The role-level `description` bullets are part of the raw material
 too. They hold work that belongs to no single project.
@@ -176,8 +182,8 @@ For each experience entry:
    from each project in `projects[]`, and convert them into flat bullets. Combine contribution + impact into a single
    concise bullet where it reads naturally (e.g., "Designed X, targeting Y%
    improvement"). Multiple lower-impact projects can share a bullet (e.g.,
-   "Designed services integration layers for financial systems including the
-   Child Trust Fund and Global Fund Administration System"). When attributing
+   "Designed integration layers for payment systems including Acme Billing
+   and Acme Ledger"). When attributing
    specific tools or frameworks to an achievement, prefer the project's
    `skills` field (what the person personally applied) over its `tech_stack`
    (what the whole team used). If `skills` is absent, fall back to
@@ -250,6 +256,14 @@ Map each language entry directly. LinkedIn uses a proficiency picker
 (Native, Professional working, etc.), so note the closest LinkedIn proficiency
 level alongside each language.
 
+#### Publications
+
+Map posts from `blogs.json` to LinkedIn's Publications section: title,
+publisher (the post's `platform`), publication date, and URL. Use the
+`excerpt` as the description when present. Select the posts that support the
+user's professional identity, most relevant first. A post off the user's
+domain adds little here.
+
 ### 6. Verify Before Writing
 
 Before writing output, run two checks and revise content if either fails:
@@ -261,7 +275,9 @@ every rule, just a focused check on the areas most prone to drift.
 
 **Preferences compliance** — Re-read the applicable preferences and verify each
 one is reflected in the generated content. If any preference was missed or
-contradicted, revise the content before proceeding.
+contradicted, revise the content before proceeding. The exception is a
+preference set aside because the data contradicts it (step 3). That one stays
+unapplied, and the user is told.
 
 ### 7. Write Output
 
@@ -279,26 +295,25 @@ For a full export, generate these files:
 - `linkedin/open-source.md` — Open source projects (if data exists)
 - `linkedin/patents.md` — Patents (if data exists)
 - `linkedin/languages.md` — Languages (if data exists)
+- `linkedin/publications.md` — Publications from blog posts (if data exists)
 
 For a single section or field, write only the relevant file.
 
-Each file should include a header comment with the character limit and
-current character count:
-
-```
-<!-- LinkedIn Headline | Limit: 220 chars | Used: 187 chars -->
-```
+Each file holds only paste-ready text. Put no header, comment, or count in
+it, so the user can paste the whole file. Report character limits and counts
+in the reply instead (step 8).
 
 ### 8. Present to User
 
 How to present depends on scope:
 
 - **Single field or section**: Display the content inline so the user can
-  review and copy-paste immediately.
+  review and copy-paste immediately. Give its character count against the
+  field's limit.
 - **Full export**: Summarize what was generated (list of files, character
-  usage for constrained fields, skills curation rationale). Do not dump all
-  9 files into the conversation — the user can read them directly. Show
-  specific files inline only if the user asks.
+  usage against the limit for each constrained field, skills curation
+  rationale). Do not dump every file into the conversation — the user can
+  read them directly. Show specific files inline only if the user asks.
 
 For the skills section, always surface the curation rationale regardless
 of scope — the user needs to understand and potentially override skill
@@ -310,7 +325,7 @@ Before finishing, verify:
 
 - [ ] No Markdown formatting remains in output (no `**`, `##`, `- ` bullets)
 - [ ] All fields are within LinkedIn's character limits
-- [ ] Character counts are noted for each field
+- [ ] Character counts reported to the user for each constrained field; output files hold only paste-ready text
 - [ ] Content written to `linkedin/`
 - [ ] Headline was constructed from title + summary + experience (not just trimmed)
 - [ ] About opens with a distinctive hook — not "I am a [title] with X years"

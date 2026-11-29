@@ -66,7 +66,9 @@ If `preferences.md` exists in the workspace root:
   platform names: `LinkedIn`, `Resume`, `GitHub`. A `## Hashnode` heading
   is a warning (auto-fixable). It is left over from the removed Hashnode
   export, and no skill reads it.
-- **No empty sections** — no `##` heading with zero bullet items under it.
+- **No empty sections** — no `##` heading other than `## Global` with zero
+  bullet items under it. `## Global` is kept even when empty, so it is never
+  flagged.
 
 If `preferences.md` does not exist, skip this step (preferences are optional).
 
@@ -80,9 +82,10 @@ For each section entry in the `sections` array:
   trailing commas).
 - **Envelope structure** — top-level object has `"section"` and `"data"`
   keys.
-- **Section key match** — the `"section"` value matches the expected section
-  name from the matching `sections` array entry (e.g., `"experience"` for the
-  experience section file).
+- **Section key match** — the `"section"` value equals the `key` of the
+  matching `sections` array entry (e.g., `"open_source"` for
+  `sections/open-source.json`). Compare against `key`, never the display
+  `name`: `"Open Source"` would report a false mismatch.
 - **Required fields present** — for each required field in the section's
   field schema (from `profile-template.md`), verify the field exists in the
   `"data"` object and is not `null`. Fields with `"TBD"` values count as

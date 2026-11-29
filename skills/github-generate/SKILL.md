@@ -101,6 +101,11 @@ Read `preferences.md` from the workspace root. If it exists:
    Examples: "present experience as 20+ years" → use that framing; "don't
    highlight patents" → omit; tone directives → adjust writing style.
 4. GitHub-specific preferences take precedence over global if they conflict.
+5. A preference shapes presentation. It never changes a fact. If a preference
+   would state something the profile data contradicts, follow the data. For
+   example, "present experience as 20+ years" does not apply when the
+   experience entries span 12 years. Tell the user which preference was not
+   applied, and why.
 
 If `preferences.md` does not exist, proceed with default behavior.
 
@@ -250,7 +255,9 @@ fast pass — focus on the areas most prone to drift.
 
 **Preferences compliance** — Re-read the applicable preferences and verify
 each one is reflected in the generated content. If any preference was missed
-or contradicted, revise before proceeding.
+or contradicted, revise before proceeding. The exception is a preference set
+aside because the data contradicts it (step 3). That one stays unapplied, and
+the user is told.
 
 ### 7. Write Output
 

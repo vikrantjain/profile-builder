@@ -68,8 +68,9 @@ For each entry in the `sections` array:
 - Parse the JSON. If the file is malformed (invalid JSON), report it as an
   error and skip this section.
 - Extract the data object from the `data` key.
-- Verify the `section` key matches the expected section name. If it does not
-  match, warn the user (possible file mismatch) and continue using the data.
+- Verify the file's `section` value equals the entry's `key` (not its
+  display `name`). If it does not match, warn the user (possible file
+  mismatch) and continue using the data.
 - If a section file is missing or empty, skip it silently — do not leave an
   empty heading in the output.
 

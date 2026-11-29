@@ -196,7 +196,9 @@ Provide a job description to get a tailored, ATS-optimized resume:
 
 ### Playwright MCP
 
-The plugin includes an `.mcp.json` that configures Playwright for LinkedIn review. This requires Node.js and runs automatically when the LinkedIn review skill is invoked.
+The plugin includes an `.mcp.json` that configures Playwright for LinkedIn review. It needs Node.js. The server starts with every session while the plugin is enabled, not only when a LinkedIn skill runs. The version is pinned in `.mcp.json`.
+
+LinkedIn's User Agreement prohibits automated access, and LinkedIn can restrict accounts that it detects using it. Browser capture drives your own logged-in session. LinkedIn review and `/profile-init` therefore ask before opening the browser, and offer to work from text you paste instead.
 
 ### Preferences
 
@@ -243,9 +245,9 @@ CLAUDE.md                              ← Project instructions for Claude Code
 .mcp.json                              ← MCP server config (Playwright)
 ```
 
-`evals/` is development tooling, not a runtime component — Claude Code only
-discovers `skills/`, `commands/`, `agents/`, and `hooks/`, so it never enters
-anyone's context. See [`evals/README.md`](evals/README.md).
+`evals/` is development tooling, not a runtime component. Claude Code discovers
+`skills/`, `commands/`, `agents/`, `hooks/`, and `.mcp.json`, and `evals/` is
+none of them, so it never enters anyone's context. See [`evals/README.md`](evals/README.md).
 
 ## License
 

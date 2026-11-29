@@ -133,6 +133,11 @@ Read `preferences.md` from the workspace root. If it exists:
 4. Resume-specific preferences take precedence over global if they conflict.
 5. When a preference conflicts with job-description tailoring (steps 4–5),
    the preference wins — it reflects the user's deliberate intent.
+6. A preference shapes presentation. It never changes a fact. If a preference
+   would state something the profile data contradicts, follow the data. For
+   example, "present experience as 20+ years" does not apply when the
+   experience entries span 12 years. Tell the user which preference was not
+   applied, and why.
 
 If `preferences.md` does not exist, proceed with default behavior.
 
@@ -306,10 +311,12 @@ technologies the candidate did not personally use, so do **not** pull from
    makes the resume read as JD-shaped. A category is dropped only when it
    is genuinely outside the candidate's domain (rare).
 
-3. **Use canonical terminology** — Where the JD and the profile refer to
-   the same skill with different names, use the canonical industry term
-   (e.g., "Kubernetes" rather than "K8s"). Do not substitute a JD-specific
-   phrase for a skill the candidate would not naturally describe that way.
+3. **Use canonical terminology** — Use the canonical industry term
+   (e.g., "Kubernetes" rather than "K8s"). Where the JD names the same skill
+   differently, add the JD's form in parentheses on first use, e.g.
+   "Kubernetes (K8s)". ATS matching is often literal, so the JD's form must
+   appear once. Do not substitute a JD-specific phrase for a skill the
+   candidate would not naturally describe that way.
 
 4. **Order within and across groups** — Within each group, list the
    strongest or most relevant items first. When a JD is provided, the most
@@ -330,7 +337,7 @@ technologies the candidate did not personally use, so do **not** pull from
   after Experience with project name, one-line description, and tech stack.
 - **Patents**: Include if relevant to the role or domain. De-emphasize if
   the user's preferences say so.
-- **Blogs / Publications**: Include a short section when blog posts or
+- **Selected Writing** (from blogs): Include a short section when blog posts or
   technical articles demonstrate domain expertise relevant to the role
   (e.g., a backend candidate's distributed-systems writing). List 2-4 of
   the most relevant pieces with title and venue. Omit when nothing matches.
@@ -389,7 +396,9 @@ wherever it was genuinely used.
 
 **Preferences compliance** — Re-read the applicable preferences and verify each
 one is reflected in the generated content. If any preference was missed or
-contradicted, revise before proceeding.
+contradicted, revise before proceeding. The exception is a preference set
+aside because the data contradicts it (step 3). That one stays unapplied, and
+the user is told.
 
 **Narrative coherence** — Read the resume top to bottom. Does it read as a
 coherent professional record? Are there jarring jumps, redundant bullets, or

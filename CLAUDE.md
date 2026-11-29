@@ -23,9 +23,10 @@ Breaking any of these produces output that looks correct.
 - **Keep the three templates separate.** `profile-template.md` is declarative — no
   procedural instructions, no layout. `profile-layout.md` holds layout only and is read
   solely by `profile-assemble`. `profile-index-template.md` holds the index schema.
-- **`profile-section` and `profile-assemble` are `disable-model-invocation: true`.** Do not
-  re-enable it on either. Both touch the source of truth, so they run only when the user
-  types the command. `profile-refresh` stays model-invocable.
+- **`profile-section`, `profile-assemble`, and `/profile-init` are
+  `disable-model-invocation: true`.** Do not re-enable it on any of them. All three touch the
+  source of truth, so they run only when the user types the command. A command without the
+  flag is model-invocable like a skill. `profile-refresh` stays model-invocable.
 - **`profile.md` is never a prerequisite.** `/profile-assemble` is an optional side-branch;
   every generate and review skill reads `sections/*.json`.
 - **Cross-file references use `${CLAUDE_PLUGIN_ROOT}`.** A relative path resolves against the

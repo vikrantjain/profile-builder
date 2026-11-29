@@ -123,7 +123,7 @@ Feeds `open_source` (projects + contributions). Recipe covers:
 
 - Tool selection: prefer `gh` CLI; fall back to the REST API via `curl` if
   `gh` is missing or unauthenticated.
-- Repository fetch (with `--paginate --slurp`), fork/archived filtering,
+- Repository fetch (with `--paginate`), fork/archived filtering,
   star-then-recency sort.
 - Topics fetch — top ~10 repos only.
 - README fetch — used by the README enrichment step (see "README enrichment
@@ -325,7 +325,7 @@ anything changed:
 **Refresh with changes:**
 
 - Number of new entries added (with brief identifiers, e.g., "1 new
-  contribution: camunda/connectors#7022").
+  contribution: example-org/widgets#1234").
 - Number of existing entries updated, with which fields changed. For
   open_source this counts only opt-in re-refresh changes — default refresh
   never touches existing entries.
@@ -351,8 +351,8 @@ candidates the user might want to add to their `skills` section. Steps:
 
 Report candidates grouped by their source project, in plain prose:
 
-> **Skills suggestions:** Project `claude-session-profiler` introduced new
-> tech not in your skills section: **Python**, **asciinema**, **uv**.
+> **Skills suggestions:** Project `log-parser` introduced new
+> tech not in your skills section: **Python**, **Click**, **uv**.
 > Run `/profile-section` if you want to add any of these. You can also tell me
 > which to skip (some build-tool entries may not be worth listing as
 > skills).
@@ -374,7 +374,7 @@ API calls can fail for various reasons. Handle these gracefully:
 | **404 / user not found** | Report that the handle may be incorrect. Suggest the user check `profile-index.json` sources. Continue with other sources. |
 | **403 / rate limit** | Report the rate limit. For `gh` CLI, suggest `gh auth status` to check token. For Dev.to or a blog host, suggest waiting and retrying. Continue with other sources. |
 | **Network error / timeout** | Report the failure. Continue with other sources. |
-| **Empty response** (valid but no data) | This is not an error — the user may have no public repos/posts. Write the section with an empty array. Do not treat it as a failure. |
+| **Empty response** (valid but no data) | This is not an error — the user may have no public repos/posts. If the section file exists, there is nothing to merge, so the refresh is a no-op. If it does not exist, do not create an empty file. Report that the source returned no entries. |
 | **Malformed response** | Report that the API returned unexpected data. Skip this source and continue. |
 | **HTML where JSON/XML was expected** (redirect, login page, bot checkpoint) | The endpoint has changed or is blocking the request. Report the final URL. Do not parse the page as data. Continue with other sources. |
 

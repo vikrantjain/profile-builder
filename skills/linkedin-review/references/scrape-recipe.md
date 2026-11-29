@@ -5,6 +5,16 @@ browser tools. Output: one file per profile section in
 `.profile/tmp/{YYYY-MM-DD}/linkedin/` (today's date; create the directory if
 it does not exist). The analysis phase reads only these files.
 
+## 0. Ask Before Opening the Browser
+
+LinkedIn's User Agreement prohibits automated access, and LinkedIn can
+restrict accounts that it detects using it. This capture drives the user's
+own logged-in session, so the risk falls on their account. Before the first
+browser call, tell the user this in one or two sentences. Then use
+`AskUserQuestion` to offer two choices: browser capture, or pasting the
+profile text themselves. If they choose paste, stop here and return to the
+caller's manual path.
+
 ## 1. Navigate and Handle Auth
 
 Read `sections/identity.json` to get the user's LinkedIn URL (or use the

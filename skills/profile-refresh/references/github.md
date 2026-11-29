@@ -33,17 +33,18 @@ higher limits.
 
 ```bash
 gh api "/users/{handle}/repos?per_page=100&sort=updated&direction=desc" \
-  --paginate --slurp \
-  --jq '[.[][] | {name, description, html_url, language, stargazers_count, fork, archived, updated_at, created_at}]'
+  --paginate \
+  --jq '.[] | {name, description, html_url, language, stargazers_count, fork, archived, updated_at, created_at}'
 ```
 
-Key points about `--paginate` and `--slurp`:
+Key points about `--paginate` and `--jq`:
 
 - `--paginate` follows `Link` headers to fetch all pages automatically.
-- `--slurp` collects all pages into a single JSON array of arrays, which the
-  `--jq` filter then flattens with `.[][]`.
-- Without `--slurp`, each page outputs a separate JSON array — concatenated
-  output is not valid JSON.
+- The `--jq` filter runs on each page. `.[] | {…}` prints one JSON object
+  per line, so the output across all pages is one repo per line. Read it as
+  JSON Lines, not as a single JSON document.
+- Do not add `--slurp`. Older `gh` versions lack it, and newer versions
+  reject it together with `--jq`.
 
 ### With `curl` (fallback)
 
@@ -163,31 +164,38 @@ Fetch merged PRs to repos the user does not own.
 
 ```bash
 gh api "/search/issues" \
-  --method GET \
+  --method GET --paginate \
   -f "q=author:{handle} type:pr is:merged -user:{handle}" \
-  -f "sort=created" -f "order=desc" -f "per_page=30" \
-  --jq '.items | [.[] | {title, html_url, created_at, repository_url}]'
+  -f "sort=created" -f "order=desc" -f "per_page=100" \
+  --jq '.items[] | {title, html_url, created_at, repository_url}'
 ```
 
 Using `-f` flags for query parameters avoids URL-encoding issues with spaces
-and special characters.
+and special characters. The output is one PR per line, as in the repository
+fetch above.
 
 ### With `curl` (fallback)
 
-Fetch `https://api.github.com/search/issues?q=author:{handle}+type:pr+is:merged+-user:{handle}&sort=created&order=desc&per_page=30`.
-Extract `items` array from the response, then pick `title`, `html_url`,
+Fetch `https://api.github.com/search/issues?q=author:{handle}+type:pr+is:merged+-user:{handle}&sort=created&order=desc&per_page=100&page=1`.
+If `items` holds 100 entries, fetch `&page=2`, and so on, until a page returns
+fewer. Concatenate the `items` arrays, then pick `title`, `html_url`,
 `created_at`, and `repository_url` from each item.
 
 ### Extraction rules
 
 - Only include merged PRs to repos the user does not own.
 - Project name is the **last two path segments** of `repository_url` joined
-  with `/` — i.e., `owner/repo` (e.g., `camunda/connectors`,
-  `NoriginMedia/Norigin-Spatial-Navigation`). Bare repo names like
-  `connectors` are ambiguous out of context; `owner/repo` uniquely
+  with `/` — i.e., `owner/repo` (e.g., `example-org/widgets`,
+  `another-org/data-tools`). Bare repo names like
+  `widgets` are ambiguous out of context; `owner/repo` uniquely
   identifies the project.
-- The search API returns at most 1000 results; 30 per page is a reasonable
-  default for profile purposes.
+- Fetch every page. A partial fetch silently drops older contributions,
+  which breaks the rule that the profile holds every item.
+- The search API returns at most 1000 results, which is 10 pages. If
+  `total_count` exceeds 1000, tell the user how many were left out.
+- The search API allows 10 requests per minute without a token. A full
+  unauthenticated fetch can use all of them, so pause before retrying on a
+  403.
 
 ## Field mapping to template
 
@@ -201,6 +209,7 @@ Extract `items` array from the response, then pick `title`, `html_url`,
 | `language` + `topics` + README extraction | `tech_stack` for new projects only; existing projects' `tech_stack` is left untouched unless the user opts in (see SKILL.md merge logic) |
 | `stargazers_count` | `impact` (e.g., `["{count} stars"]`) |
 | `fork: false` + owned | `role`: `"owner"` |
+| `fork: true` (kept by the filter above) | `role`: `"maintainer"`. The user maintains the fork but did not start the project. Tell the user, since only they know whether `"contributor"` fits better |
 | `archived: true` | `status`: `"archived"` |
 | `archived: false` | `status`: `"active"` |
 

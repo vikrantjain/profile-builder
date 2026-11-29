@@ -42,6 +42,7 @@
 | `sections/open-source.json` → projects | Projects | Map open_source.projects to LinkedIn Projects section |
 | `sections/patents.json` → each entry | Patents | LinkedIn has a dedicated patents section |
 | `sections/languages.json` → each entry | Languages | |
+| `sections/blogs.json` → selected posts | Publications | `platform` → Publisher; `excerpt` → Description |
 
 ## Best Practices for LinkedIn Content
 

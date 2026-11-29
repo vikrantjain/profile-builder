@@ -11,6 +11,7 @@ placeholder_syntax:
   "{{field | default 'x'}}":    "Use field value if present, otherwise use the fallback x"
   "{{list | join ', '}}":       "Render a list as a single comma-separated string"
   "{{field | capitalize}}":     "Render field value with first letter uppercased"
+  "names inside #each":         "Resolve against the current item only. A field the item lacks is absent. Never fall back to a same-named field in an enclosing scope, e.g. a job's missing location must not render the identity location"
 
 fields:
   # ── Identity ────────────────────────────────────────────

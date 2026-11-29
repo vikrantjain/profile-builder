@@ -75,14 +75,15 @@ worth stating here:
 - **Close the browser after scraping** — everything from Phase 2 onward
   works from local files only.
 
-Use Path B when Playwright MCP is not available, or when the user says they
-cannot or do not want to log in via the browser. Do not switch to Path B just
-because the login wall appeared. The recipe covers that case.
+Use Path B when Playwright MCP is not available, when the user picks paste at
+the recipe's first step, or when the user says they cannot or do not want to
+log in via the browser. Do not switch to Path B just because the login wall
+appeared. The recipe covers that case.
 
 #### Path B: Manual Fallback
 
-If Playwright MCP is not available, tell the user and ask them to paste
-their LinkedIn content. Guide them on what to provide:
+If Playwright MCP is not available, tell the user. Then, or when the user
+chose paste, ask them to paste their LinkedIn content. Guide them on what to provide:
 
 1. Ask the user to visit their LinkedIn profile and copy-paste the content
    of each section they want reviewed. At minimum: headline, about, and
@@ -115,12 +116,13 @@ file and access fields from the `data` object.
 | `sections/identity.json` | Name, title, location, LinkedIn URL |
 | `sections/summary.json` | Professional summary — benchmark for About |
 | `sections/experience.json` | Roles, achievements, impact — benchmark for Experience |
-| `sections/education.json` | Degrees, honors — benchmark for Education |
+| `sections/education.json` | Degrees — benchmark for Education |
 | `sections/skills.json` | Full skill inventory — benchmark for Skills |
 | `sections/certifications.json` | Certs — benchmark for Licenses & Certifications |
 | `sections/open-source.json` | Projects — benchmark for Projects |
 | `sections/patents.json` | Patents — benchmark for Patents |
 | `sections/languages.json` | Languages — benchmark for Languages |
+| `sections/blogs.json` | Posts — benchmark for Publications |
 
 If key section files don't exist, inform the user and suggest running
 `/profile-init` or `/profile-section` to generate them. The review can
@@ -136,8 +138,11 @@ Read `preferences.md` from the workspace root. If it exists:
 3. Adjust review criteria:
    - De-emphasized sections: don't flag as needing improvement.
    - Tone preferences: evaluate content against the user's preferred tone.
-   - Data reframing (e.g., "20+ years"): evaluate against that framing,
-     not raw data.
+   - Data reframing (e.g., "20+ years"): evaluate against that framing
+     when the profile data supports it. When the data contradicts it,
+     evaluate against the data. Say in the report which preference was set
+     aside, and why. A preference shapes presentation. It never changes a
+     fact.
 4. LinkedIn-specific preferences take precedence over global on conflicts.
 
 If `preferences.md` does not exist, use default review criteria and note
@@ -160,7 +165,7 @@ Rate each section on a 3-point scale and use the rating as a prefix:
 - **Needs work** — decent foundation but missing impact, clarity, or key content
 - **Weak** — significantly underperforming or missing; priority rewrite
 
-Review sections in scrape-table order. For each section, assess against
+Review sections in the order below. For each section, assess against
 both general LinkedIn best practices and what the master profile reveals
 the user *could* be saying. Sections marked *(LinkedIn-only)* have no
 master profile counterpart — evaluate purely on quality and impact.
@@ -205,9 +210,10 @@ this space.
 
 ##### Education
 
-- **Master profile angle**: Does LinkedIn reflect honors, activities, or
-  projects from the master profile that would add signal? Is detail level
-  appropriate for the degree's relevance?
+- **Master profile angle**: Do degree, field, institution, and year match
+  the master profile? The profile records no honors or activities, so
+  judge those from LinkedIn alone. Is detail level appropriate for the
+  degree's relevance?
 
 ##### Skills
 
@@ -256,9 +262,12 @@ this space.
 - **Master profile angle**: Does the list match the master profile? Are
   proficiency levels accurate?
 
-##### Publications *(LinkedIn-only)*
+##### Publications
 
 - Are entries relevant and complete (co-authors, venue, date)?
+- **Master profile angle**: Are the strongest posts from `blogs.json`
+  listed? A user with relevant writing and no Publications section is
+  missing an easy credibility signal.
 
 ##### Overall Profile Coherence
 
@@ -285,7 +294,7 @@ intentionally omitted. Exclude any master profile value that is exactly
 `"TBD"` or `["TBD"]` — these are unfilled placeholders.
 
 Sections that exist only on LinkedIn (Recommendations, Volunteer,
-Honors & Awards, Publications) get quality review only, no gap check.
+Honors & Awards) get quality review only, no gap check.
 
 #### 2.6 Verify Preferences Compliance
 

@@ -146,8 +146,8 @@ posts that `resume.md` lists under "Selected Writing" also map here.
 | `name`            | `patents[].title`            | Patent title                           |
 | `publisher`       | derive from `patents[].jurisdiction` | Issuing patent office: `US` → "United States Patent and Trademark Office", `EU` → "European Patent Office", `WO` → "World Intellectual Property Organization". Default to USPTO only when `jurisdiction` is absent |
 | `releaseDate`     | `patents[].granted`          | ISO 8601 (`YYYY`); the grant year. Omit if pending |
-| `url`             | `patents[].url` or construct from patent number | e.g., `https://patents.google.com/patent/US10585682B2` |
-| `summary`         | `patents[].patent_number`    | Include patent number (e.g., "US Patent US10585682B2") |
+| `url`             | `patents[].url` or construct from patent number | e.g., `https://patents.google.com/patent/USXXXXXXXXB2` |
+| `summary`         | `patents[].patent_number`    | Include patent number (e.g., "US Patent USXXXXXXXXB2") |
 
 Blog posts:
 

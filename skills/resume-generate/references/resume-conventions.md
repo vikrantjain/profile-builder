@@ -160,7 +160,8 @@ never lead it.
 
 - ATS matching is often literal. When the JD and the profile name the same
   thing differently ("Kubernetes" / "K8s", "CI/CD" / "continuous delivery"),
-  use the JD's form, or both forms on first use.
+  write the canonical term and add the JD's form in parentheses on first
+  use, e.g. "Kubernetes (K8s)".
 - Include both acronym and full form on first use.
 - Put a keyword where the candidate's real evidence for it lives: the bullet
   for the project that used it, and the Skills section. A keyword earns a
@@ -177,8 +178,9 @@ After drafting the resume, compare it against the JD:
 1. Extract hard skills, tools, certifications, and role-specific terms from the JD
 2. Compare against the resume content
 3. For each missing keyword that the user genuinely possesses (per the master
-   profile), add it to the bullet or skills line where that evidence belongs,
-   using the JD's phrasing when it names the same thing
+   profile), add it to the bullet or skills line where that evidence belongs.
+   When the JD names the same thing differently, add the JD's form in
+   parentheses after the canonical term
 4. Do not add keywords the user doesn't actually have — this is fabrication
 
 When no JD is provided, still apply formatting rules and acronym expansion.
@@ -214,8 +216,8 @@ authoritative voice on this; this section is the operational checklist.
   list and in the bullets where it actually applied; do not lead the summary
   or first skill group with it.
 - **Recruiter message or short brief instead of a JD**: treat as a thin role
-  description. Extract whatever signals are present (e.g., "Amazon Q
-  consultant / trainer" implies hands-on Amazon Q experience and ability to
+  description. Extract whatever signals are present (e.g., "Kubernetes
+  consultant / trainer" implies hands-on Kubernetes experience and ability to
   teach), but do not invent requirements not stated.
 
 ## Edge Cases

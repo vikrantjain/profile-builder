@@ -54,7 +54,7 @@ step.
 | Stage | What you see | Recommend |
 |---|---|---|
 | **Empty** | No `profile-index.json`, no `sections/` | `/profile-init` — collect sources and build from scratch |
-| **Partial** | Index exists, key sections missing (experience, skills, summary) | `/profile-section` for each missing section |
+| **Partial** | Index exists, a required section missing (identity, summary, experience, skills) | `/profile-section` for each missing section |
 | **Stale dynamic** | `blogs` / `open_source` present and `sources[]` configured, but `last_updated` > 30 days | `profile-refresh` before consuming |
 | **Ready** | Section data exists and is reasonably fresh | a generate or review skill, chosen from what the user wants |
 

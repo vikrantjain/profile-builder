@@ -1,6 +1,7 @@
 ---
 name: profile-init
 description: "Initialize a new professional profile by collecting data from user-provided sources and building all profile sections"
+disable-model-invocation: true
 ---
 
 # Profile Init
@@ -15,7 +16,8 @@ build all profile sections, and generate the profile index.
 Check if `profile-index.json` or `sections/` already exist in the workspace.
 
 - If they exist, warn the user that re-initializing will overwrite existing
-  profile data. Ask for confirmation before proceeding.
+  profile data. Ask for confirmation before proceeding. Record the list of
+  existing section files and their `last_updated` dates for step 6.
 - If `sections/` contains `.md` files (legacy format), note that
   re-initializing will replace them with `.json` files.
 - If they do not exist, proceed.
@@ -88,8 +90,9 @@ Read the provided data sources:
   expand-and-capture recipe in
   `${CLAUDE_PLUGIN_ROOT}/skills/linkedin-review/references/scrape-recipe.md`
   (LinkedIn frequently shows a login wall, and unexpanded sections silently
-  truncate most of the content). Otherwise, ask the user to provide LinkedIn
-  content as text.
+  truncate most of the content). The recipe's first step asks the user
+  whether to use the browser at all. If Playwright MCP is unavailable, or the
+  user chooses paste, ask the user to provide LinkedIn content as text.
 - **Blog:** Note the handle for the `sources` array. Posts are
   fetched in step 6 when `blogs` is built.
 
@@ -146,6 +149,13 @@ no extractable data, rather than skipping the section. This keeps the output
 consistent with `/profile-validate`, which treats these four as required and
 flags them as errors when absent.
 
+**Carry over sections this run did not rebuild.** On a re-initialization, an
+existing section file may have no data in the new sources, for example
+`patents.json` when the new resume lists no patents. Leave that file
+unchanged, and add its entry to the index with its recorded `last_updated`.
+Dropping the entry would hide the file from every export, because exports
+find sections through the index.
+
 ### 7. Verify Source Coverage
 
 After building all sections, cross-reference the generated section files against
@@ -195,6 +205,8 @@ Summarize what was created:
 - Number of sections generated.
 - Which data sources were used.
 - Any sections that were skipped due to missing data.
+- Any sections carried over unchanged from the previous profile. The user
+  can update them with `/profile-section`.
 - Which dynamic sources (blogs, open_source) are configured, what each fetch
   returned, and anything that a first-run cap left out (e.g. READMEs not yet
   scanned). Tell the user that `profile-refresh` pulls new entries later.

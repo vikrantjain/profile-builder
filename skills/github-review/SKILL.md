@@ -119,8 +119,11 @@ Read `preferences.md` from the workspace root. If it exists:
 3. Adjust review criteria:
    - De-emphasized sections: don't flag as needing improvement.
    - Tone preferences: evaluate content against the user's preferred tone.
-   - Data reframing (e.g., "20+ years"): evaluate against that framing,
-     not raw data.
+   - Data reframing (e.g., "20+ years"): evaluate against that framing
+     when the profile data supports it. When the data contradicts it,
+     evaluate against the data. Say in the report which preference was set
+     aside, and why. A preference shapes presentation. It never changes a
+     fact.
 4. GitHub-specific preferences take precedence over global on conflicts.
 
 If `preferences.md` does not exist, use default review criteria and note in
