@@ -105,32 +105,38 @@ for brevity or perceived relevance. Rewording for clarity and conciseness is
 fine, but no information should be lost. Downstream export skills handle
 tailoring; this step must capture everything.
 
-For each section defined in the `sections` mapping of `${CLAUDE_PLUGIN_ROOT}/profile-template.md`,
-generate the section file using the `profile-section` workflow. The rules
-referenced below live in
-`${CLAUDE_PLUGIN_ROOT}/skills/profile-section/SKILL.md` — read that file
-before building the first section:
+Before the first section, read `${CLAUDE_PLUGIN_ROOT}/profile-template.md` and
+`${CLAUDE_PLUGIN_ROOT}/skills/profile-section/SKILL.md` once. The template holds
+the field definitions and JSON structure conventions. The skill holds the
+mapping, JSON building, and index rules referenced below.
 
-1. Read the field definitions and JSON structure conventions for the section
-   from `${CLAUDE_PLUGIN_ROOT}/profile-template.md`.
-2. Re-read the source file(s) from disk and extract only the data relevant to
-   this section. Do not rely on source data remaining in context from step 5 —
-   always re-read from disk to avoid context-dependent data loss.
-3. Map input data to all template fields — follow the field mapping rules in
+Build every section from the sources as read in step 5. Do not re-read a source
+for each section: every read stays in the conversation, so repeats only add to
+it. Re-read a source only if its text is no longer in context, for example
+after the conversation was compacted. Never build a section from memory of a
+source you can no longer see.
+
+For each section defined in the template's `sections` mapping:
+
+1. Extract all the data relevant to this section from every source, including
+   data that sits under another heading, such as a certification mentioned
+   only in the summary.
+2. Map input data to all template fields — follow the field mapping rules in
    the `profile-section` skill (Step 5), including duration extraction for
    projects and populating required `contributions` (default `["TBD"]` if no
    work items can be extracted). Populate `impact` when quantifiable outcomes
    exist in the source data.
-4. Build the JSON object with the mapped data — follow the JSON building rules
+3. Build the JSON object with the mapped data — follow the JSON building rules
    in the `profile-section` skill (Step 6).
-5. Write to the output path (e.g., `sections/experience.json`).
-6. Update `profile-index.json` — add or update the section's entry in the
+4. Write to the output path (e.g., `sections/experience.json`).
+5. Update `profile-index.json` — add or update the section's entry in the
    `sections` array with `name`, `key`, `file`, and `last_updated`. Take
    `name` verbatim from the `name` field of the section's entry in the
    `sections` mapping of `profile-template.md`. If the
    section is `identity`, also sync the top-level `identity` object with the
    section data. Follow the index update rules in the `profile-section` skill
-   (Step 8).
+   (Step 8). When you build several sections in a row, one index write that
+   covers all of them is enough.
 
 Process sections in the order of the template's `sections` mapping.
 
@@ -158,24 +164,22 @@ find sections through the index.
 
 ### 7. Verify Source Coverage
 
-After building all sections, cross-reference the generated section files against
-the original source data to ensure no important information was lost during
-extraction. Process **one section at a time** to keep context bounded — do not
-load all sections and all sources simultaneously.
+After building all sections, check them against the original sources, so that
+nothing is lost in extraction. Do this in one pass over all sections.
 
-For each section that has source data, perform the following:
+#### 7a. Compare Sources Against Sections
 
-#### 7a. Compare Source Against Section
-
-1. Re-read the source file(s) from disk (e.g., the resume file) and identify
-   all items relevant to this section.
-2. Read and parse the generated JSON section file from disk.
-3. **Count check** — compare item counts between source and section JSON
-   arrays (e.g., number of jobs, degrees, certifications, skill categories,
+1. Re-read each source file from disk, once. This fresh read is deliberate: it
+   checks the sections against the source itself, not against your earlier
+   reading of it.
+2. Read the generated JSON section files from disk, in the same turn.
+3. **Count check** — for each section, compare item counts between source and
+   JSON arrays (e.g., number of jobs, degrees, certifications, skill categories,
    patents, languages). A count mismatch is an immediate signal that
    something was dropped.
-4. **Item-level check** — for each item in the source, verify it appears in
-   the section's JSON data. Flag any item that is missing or incomplete.
+4. **Item-level check** — go through the source from top to bottom. For each
+   item, verify it appears in the JSON data of the section it belongs to.
+   Flag any item that is missing or incomplete.
 
 Common gaps to watch for:
 
@@ -193,10 +197,10 @@ information. Follow the same JSON building rules as step 6.
 
 #### 7c. Re-check
 
-After fixes, re-read the section file and verify the gaps are resolved. If gaps
-persist after two iterations for a section, present the remaining items to the
-user and ask whether they should be included or are intentional omissions.
-Accept the user's decision and move on to the next section.
+After fixes, re-read each changed section file and verify the gaps are resolved.
+If gaps persist after two iterations, present the remaining items to the user
+and ask whether they should be included or are intentional omissions. Accept
+the user's decision.
 
 ### 8. Report Results
 

@@ -1,5 +1,8 @@
 # Resume Conventions & Constraints
 
+Layout, length, style, and ATS rules. What to say, and how far a job description
+may shape it, is SKILL.md's domain.
+
 ## General Rules
 
 - **Length**: 1-2 pages for most professionals, up to 3 for senior/executive roles.
@@ -8,12 +11,6 @@
   1.5 page document.
 - **Format**: Reverse chronological is the default unless the user requests
   functional or hybrid.
-- **Customization**: When a job description is provided, customize the resume
-  by **selecting** and **ordering** existing material — surfacing relevant
-  experience, skills, and achievements first. Do not reframe the candidate's
-  identity or rewrite bullets to echo JD language. A resume is not a cover
-  letter; over-customization that makes it read as written-for-this-JD
-  undermines credibility.
 
 ## Section Order (Standard)
 
@@ -26,7 +23,7 @@
 7. Open Source / Projects (if relevant and space permits)
 8. Selected Writing / Publications (if blog posts or articles demonstrate relevant domain expertise)
 9. Patents (if relevant)
-10. Languages (if international relevance or JD mentions)
+10. Languages (if international relevance, JD mentions, or space permits)
 
 This order front-loads the most keyword-rich sections for ATS scoring.
 
@@ -36,20 +33,12 @@ This order front-loads the most keyword-rich sections for ATS scoring.
   Implemented, Reduced, Increased, Architected, Migrated, Optimized, etc.)
 - **Quantify**: Include metrics wherever possible (%, $, time saved, team size,
   users served, throughput, latency reduction)
-- **Relevance**: Prioritize accomplishments relevant to the target role
-- **Recency**: Most detail for recent roles (3-5 bullets), less for older roles
-  (1-2 bullets). For a 1-2 page resume, total experience bullets across all roles
-  should be roughly 12-20.
 - **No personal pronouns**: Never use "I", "my", "we"
 - **Tense**: Past tense for previous roles, present tense for current role
 - **No decorative elements**: No emoji, no Unicode symbols, no ASCII art.
   Plain Markdown that renders cleanly in any converter.
 
 ## Markdown Layout (resume.md)
-
-The layout structure and formatting rules for the `resume.md` deliverable.
-Formatting quality matters as much as content quality — the user may convert
-this file to PDF and submit it within minutes.
 
 ### Layout Structure
 
@@ -129,9 +118,6 @@ Name — Issuer, YYYY
 - **White space**: One blank line between sections. No extra blank lines within
   sections. Dense but readable.
 
-Pronoun, tense, action-verb, length, and no-decoration rules are in "Content
-Guidelines" above and apply to `resume.md` as written.
-
 ## ATS Optimization
 
 Applicant Tracking Systems parse resumes as plain text before scoring content.
@@ -155,21 +141,15 @@ Content issues cause low ranking (resume gets parsed but scored poorly).
 
 ### Keyword Strategy
 
-SKILL.md's honesty rules govern here. Keywords follow the evidence. They
-never lead it.
+Keywords follow the evidence. They never lead it. A keyword the candidate
+cannot defend in an interview is a liability.
 
-- ATS matching is often literal. When the JD and the profile name the same
-  thing differently ("Kubernetes" / "K8s", "CI/CD" / "continuous delivery"),
-  write the canonical term and add the JD's form in parentheses on first
-  use, e.g. "Kubernetes (K8s)".
-- Include both acronym and full form on first use.
 - Put a keyword where the candidate's real evidence for it lives: the bullet
   for the project that used it, and the Skills section. A keyword earns a
   place in the Summary only if it is genuinely central to the candidate's
   work (see "Proportional emphasis" in SKILL.md).
 - Do not chase an occurrence count. A keyword repeated to raise its score
   reads as stuffing to the human who reads the resume after the ATS.
-- Never fabricate keywords. Include only skills the user genuinely possesses.
 
 ### Keyword Gap Analysis
 
@@ -181,44 +161,8 @@ After drafting the resume, compare it against the JD:
    profile), add it to the bullet or skills line where that evidence belongs.
    When the JD names the same thing differently, add the JD's form in
    parentheses after the canonical term
-4. Do not add keywords the user doesn't actually have — this is fabrication
-
-When no JD is provided, still apply formatting rules and acronym expansion.
-
-## Customization Strategy
-
-When a job description is provided, customization is limited to selection and
-ordering — never identity reshaping or bullet rewriting. SKILL.md is the
-authoritative voice on this; this section is the operational checklist.
-
-1. **Decompose** — Extract required skills, desired experience level, key
-   responsibilities, success signals, and cultural/soft skill cues
-2. **Map honestly** — For each requirement, identify the strongest **genuine**
-   matching evidence from the profile. Some requirements will have strong
-   matches, some weak, some none. Leave honest gaps visible — do not
-   manufacture matches.
-3. **Reorder** — Within each section, order by relevance to the role. Recent
-   and directly relevant material leads.
-4. **Edit, don't reframe** — Tighten bullets for clarity, brevity, and active
-   voice using the candidate's own terminology. Do not substitute JD
-   vocabulary for the candidate's vocabulary unless the two genuinely refer
-   to the same thing in the candidate's domain (e.g., "K8s" / "Kubernetes"
-   are interchangeable; "handled increased load" / "architected for
-   scalability" are not).
-5. **Trim, don't drop roles** — De-emphasize less-relevant material by giving
-   it fewer bullets, but keep the role line (title, company, dates) so
-   employment continuity is visible. Silently dropping roles creates apparent
-   gaps that hurt credibility on an honest resume.
-
-### Borderline cases
-
-- **Tool used in roughly a third of foregrounded projects**: include in skills
-  list and in the bullets where it actually applied; do not lead the summary
-  or first skill group with it.
-- **Recruiter message or short brief instead of a JD**: treat as a thin role
-  description. Extract whatever signals are present (e.g., "Kubernetes
-  consultant / trainer" implies hands-on Kubernetes experience and ability to
-  teach), but do not invent requirements not stated.
+4. Leave out keywords the profile does not support. Report them to the user as
+   unmatched requirements
 
 ## Edge Cases
 

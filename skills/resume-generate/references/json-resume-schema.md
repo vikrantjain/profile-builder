@@ -1,186 +1,91 @@
 # JSON Resume Schema — Field Mapping
 
-Generate `resume.json` conforming to the [JSON Resume](https://jsonresume.org/schema)
-open standard (v1.0.0). This file can be imported into Reactive Resume, JSON Resume
-renderers, or any compatible tool — which handle visual formatting and PDF export.
+Write `resume.json` to the [JSON Resume](https://jsonresume.org/schema) open
+standard (v1.0.0). It carries the content of `resume.md` across. Selection,
+combining, and editing already happened in SKILL.md step 5, so take the summary,
+bullets, skills, and included entries from `resume.md`. Take the remaining
+fields from the profile sections.
 
-Schema URL: `https://jsonresume.org/schema`
+## Rules for every section
 
-With JSON section files, all profile fields are accessed directly from the
-parsed JSON `data` object — no Markdown parsing required. For example,
-`sections/experience.json` → `data.experience[]` gives the experience array
-with `title`, `company`, `projects[].contributions`, `projects[].impact`, etc. as structured fields.
+- Start the file with `"$schema"`, set to the v1.0.0 schema file:
+  `https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json`.
+- Omit any field or section with no data. Write no empty strings or arrays.
+- Omit schema fields that are not mapped here. The profile has no source for
+  them, and inventing one, such as a skill `level`, is fabrication.
+- Dates are ISO 8601, parsed from the profile's dates: "Jan 2021" → "2021-01",
+  "2018" → "2018".
 
-## Schema Structure
+## Field mapping
 
 ### basics (object)
 
-| JSON Resume Field       | Profile Source              | Notes                                           |
-|------------------------|-----------------------------|-------------------------------------------------|
-| `name`                 | `identity.full_name`        | Direct map                                      |
-| `label`                | `identity.title`            | Current role or target role title                |
-| `image`                | `identity.avatar_url`       | Profile photo URL; omit if absent. `resume.json` only — `resume.md` stays photo-free for ATS |
-| `email`                | `identity.email`            | Direct map                                      |
-| `phone`                | `identity.phone`            | Omit if absent                                  |
-| `url`                  | `identity.website`          | Personal website URL                            |
-| `summary`              | `summary` section           | 2-3 sentence tailored bio                       |
-| `location.city`        | `identity.location`         | Parse city from location string                 |
-| `location.region`      | `identity.location`         | Parse state/region if present                   |
-| `location.countryCode` | `identity.location`         | ISO-3166-1 ALPHA-2 if determinable              |
-| `profiles[]`           | `identity.github`, etc.     | See profiles mapping below                      |
-
-#### Profiles array
-
-Map each social link from identity to a profiles entry:
-
-```json
-{
-  "network": "GitHub",
-  "username": "handle",
-  "url": "https://github.com/handle"
-}
-```
-
-Common networks: GitHub, LinkedIn, Twitter/X. Only include profiles present
-in the identity section.
+| JSON Resume field | Source |
+|---|---|
+| `name`, `label`, `email`, `phone` | `identity.full_name`, `title`, `email`, `phone` |
+| `image` | `identity.avatar_url`. `resume.json` only. `resume.md` stays photo-free for ATS |
+| `url` | `identity.website` |
+| `summary` | The summary in `resume.md` |
+| `location` | `city`, `region`, and `countryCode` (ISO 3166-1 alpha-2), parsed from `identity.location` where determinable |
+| `profiles[]` | One entry per social link in identity: `{"network": "GitHub", "username": "janedoe", "url": "https://github.com/janedoe"}` |
 
 ### work (array) — one entry per role
 
-| JSON Resume Field | Profile Source                | Notes                                    |
-|-------------------|------------------------------|------------------------------------------|
-| `name`            | `experience[].company`       | Employer name                            |
-| `position`        | `experience[].title`         | Job title                                |
-| `location`        | `experience[].location`      | Omit if absent                           |
-| `url`             | (not in profile schema)      | Omit — no company URL field exists       |
-| `startDate`       | `experience[].start_date`    | ISO 8601: "YYYY-MM" or "YYYY-MM-DD"     |
-| `endDate`         | `experience[].end_date`      | ISO 8601; omit if current role           |
-| `summary`         | (no direct source)           | Optional in JSON Resume; omit — role detail lives in `highlights[]` |
-| `highlights[]`    | `experience[].description` list items, aggregated with `experience[].projects[].contributions` + `experience[].projects[].impact` | Array of achievement strings. Skip any `TBD` values. If all items are `TBD`, omit the array. |
+| JSON Resume field | Source |
+|---|---|
+| `name` | `experience[].company` |
+| `position` | `experience[].title` |
+| `location` | `experience[].location` |
+| `startDate`, `endDate` | `start_date`, `end_date`. Omit `endDate` for the current role |
+| `highlights[]` | Exactly the bullets `resume.md` shows for this role. Role detail goes here, not in `summary` |
 
-The profile schema has `contributions` and `impact` on nested projects
-(`experience[].projects[].contributions` and `experience[].projects[].impact`),
-not on experience entries directly. To populate `work[].highlights[]` in JSON Resume:
+### education (array)
 
-1. Take the role's `description` list items directly — they are already bullet strings.
-2. Aggregate non-TBD `contributions` from the role's projects.
-3. Aggregate `impact` items from the role's projects — these are high-value
-   bullets with quantifiable outcomes and should be prioritized.
-4. Use exactly the bullets that `resume.md` shows for this role. The
-   selection, combining, and editing happen once, in SKILL.md step 5. This
-   mapping only carries the result across.
-
-### education (array) — one entry per degree
-
-| JSON Resume Field | Profile Source               | Notes                                   |
-|-------------------|------------------------------|-----------------------------------------|
-| `institution`     | `education[].institution`    | School name                             |
-| `studyType`       | `education[].degree`         | e.g., "Bachelor", "Master", "PhD"       |
-| `area`            | `education[].field`          | Field of study                          |
-| `startDate`       | (not in profile schema)      | Omit — profile only has `graduation_year` |
-| `endDate`         | `education[].graduation_year`| Convert year to ISO 8601: "YYYY"        |
-| `score`           | (not in profile schema)      | Omit                                    |
-| `courses[]`       | (not in profile schema)      | Omit                                    |
+| JSON Resume field | Source |
+|---|---|
+| `institution` | `education[].institution` |
+| `studyType` | `education[].degree` |
+| `area` | `education[].field` |
+| `endDate` | `education[].graduation_year` |
 
 ### skills (array) — one entry per category
 
-| JSON Resume Field | Profile Source               | Notes                                   |
-|-------------------|------------------------------|-----------------------------------------|
-| `name`            | Skill category name          | e.g., "Languages", "Cloud & DevOps"     |
-| `level`           | (not in profile schema)      | Omit — the profile records no proficiency level, and inventing one is fabrication |
-| `keywords[]`      | Skills in that category      | Array of individual skill strings       |
+`name` is the category and `keywords[]` its skills. Use the same categories,
+items, and ordering as `resume.md`.
 
-Use the same categories, items, and ordering as the Skills section of
-`resume.md`.
+### certificates (array)
 
-### certificates (array) — one entry per certification
+`name`, `issuer`, and `url` map directly from `certifications[]`. `date` is its
+`year`. The credential `id` has no field in the schema, so it is dropped
+deliberately.
 
-| JSON Resume Field | Profile Source                | Notes                                  |
-|-------------------|------------------------------|----------------------------------------|
-| `name`            | `certifications[].name`      | Certification name                     |
-| `issuer`          | `certifications[].issuer`    | Issuing organization                   |
-| `date`            | `certifications[].year`      | ISO 8601; convert year to "YYYY"       |
-| `url`             | `certifications[].url`       | Verification URL; omit if absent       |
+### languages (array)
 
-Note: the profile's `certifications[].id` (credential number) has no
-corresponding field in the JSON Resume schema — omit it. This is deliberate,
-not a lost mapping.
+`language` maps directly. `fluency` is `languages[].proficiency`.
 
-### languages (array) — one entry per language
+### projects (array)
 
-| JSON Resume Field | Profile Source               | Notes                                   |
-|-------------------|------------------------------|-----------------------------------------|
-| `language`        | `languages[].language`       | Language name                           |
-| `fluency`         | `languages[].proficiency`    | "Native speaker", "Fluent", "Advanced", "Intermediate", "Elementary" |
+Two sources: open source projects (`open_source.projects[]`), and experience
+projects (`experience[].projects[]`) significant enough to highlight on their
+own. With a JD, include only projects relevant to the role.
 
-### projects (array) — for open source and notable experience projects
+| JSON Resume field | Source |
+|---|---|
+| `name`, `description`, `url` | Same field on the project |
+| `highlights[]` | `contributions` + `impact`, skipping `TBD` values |
+| `keywords[]` | `tech_stack` |
+| `startDate`, `endDate` | Parsed from an experience project's `duration`. Omit for open source projects |
+| `roles[]` | `role`, as a one-item list |
 
-This array combines two profile sources:
+### publications (array) — patents and blog posts
 
-1. **Open source projects** from `open_source.projects[]`
-2. **Notable experience projects** from `experience[].projects[]` (when they
-   are significant enough to highlight independently)
+The schema has no patents section, and `publications` is the closest fit.
+Include exactly the patents and posts that `resume.md` lists.
 
-| JSON Resume Field | Profile Source                | Notes                                  |
-|-------------------|------------------------------|----------------------------------------|
-| `name`            | `*.name`                     | Project name                           |
-| `description`     | `*.description`              | Brief description                      |
-| `highlights[]`    | `*.contributions` + `*.impact` | Combine contributions and impact into achievement bullets. Skip any `TBD` values. If all items are `TBD`, omit the array. |
-| `keywords[]`      | `*.tech_stack`               | Technologies used                      |
-| `url`             | `*.url`                      | Repository or project URL; omit if absent |
-| `startDate`       | `experience[].projects[].duration` (parsed) | ISO 8601; omit for open source projects or if unknown |
-| `endDate`         | `experience[].projects[].duration` (parsed) | ISO 8601; omit for open source projects or if ongoing |
-| `roles[]`         | `*.role`                     | e.g., "tech lead", "owner"; omit if absent |
-
-Only include projects that are relevant to the target role (when a JD is
-provided) or that are significant enough for a general resume.
-
-### publications (array) — for patents and blog posts
-
-The JSON Resume schema has no native `patents` section. Map patents to
-`publications`, which is the closest semantic fit (patents are published
-intellectual property with identifiers, dates, and issuing bodies). Blog
-posts that `resume.md` lists under "Selected Writing" also map here.
-
-| JSON Resume Field | Profile Source                | Notes                                  |
-|-------------------|------------------------------|----------------------------------------|
-| `name`            | `patents[].title`            | Patent title                           |
-| `publisher`       | derive from `patents[].jurisdiction` | Issuing patent office: `US` → "United States Patent and Trademark Office", `EU` → "European Patent Office", `WO` → "World Intellectual Property Organization". Default to USPTO only when `jurisdiction` is absent |
-| `releaseDate`     | `patents[].granted`          | ISO 8601 (`YYYY`); the grant year. Omit if pending |
-| `url`             | `patents[].url` or construct from patent number | e.g., `https://patents.google.com/patent/USXXXXXXXXB2` |
-| `summary`         | `patents[].patent_number`    | Include patent number (e.g., "US Patent USXXXXXXXXB2") |
-
-Blog posts:
-
-| JSON Resume Field | Profile Source                | Notes                                  |
-|-------------------|------------------------------|----------------------------------------|
-| `name`            | `blogs[].title`              | Post title                             |
-| `publisher`       | `blogs[].platform`           | e.g. "Dev.to", "Medium"; omit if absent |
-| `releaseDate`     | `blogs[].published_on`       | ISO 8601 (`YYYY-MM`)                   |
-| `url`             | `blogs[].url`                | Direct map                             |
-| `summary`         | `blogs[].excerpt`            | Omit if absent                         |
-
-Only include patents and posts that appear in `resume.md`. If resume.md has a
-Patents or Selected Writing section, resume.json must have matching
-`publications` entries.
-
-## Sections to Omit
-
-Omit these JSON Resume sections entirely (do not include empty arrays):
-
-- `volunteer` — unless the profile has volunteer data
-- `awards` — unless the profile has awards data
-- `publications` — unless patents or blog posts are included in the resume (see mapping above)
-- `interests` — not typically included in professional resumes
-- `references` — "Available upon request" convention; omit from JSON
-
-## Date Format
-
-All dates must be ISO 8601: `"YYYY-MM-DD"` or `"YYYY-MM"` or `"YYYY"`.
-Parse from the profile's natural-language dates (e.g., "Jan 2021" → "2021-01").
-
-## Content Consistency
-
-The JSON Resume content must match the tailored content in `resume.md`:
-- Same contributions/impact bullets, same summary, same skill ordering
-- The two files represent the same resume in different formats
-- Do not add content to one that is missing from the other
+| JSON Resume field | From a patent | From a blog post |
+|---|---|---|
+| `name` | `title` | `title` |
+| `publisher` | Patent office for `jurisdiction`: `US` → "United States Patent and Trademark Office", `EU` → "European Patent Office", `WO` → "World Intellectual Property Organization". Default to the US office only when `jurisdiction` is absent | `platform` |
+| `releaseDate` | `granted`. Omit if pending | `published_on` |
+| `url` | `url`, or built from the number: `https://patents.google.com/patent/USXXXXXXXXB2` | `url` |
+| `summary` | The patent number, e.g. "US Patent USXXXXXXXXB2" | `excerpt` |

@@ -4,8 +4,9 @@ This directory holds two evals.
 
 - The **routing eval** checks which skill fires for a user message. Skill
   descriptions decide that, and nothing type-checks them.
-- The **fidelity eval** checks what a generate skill writes. A resume or a
-  LinkedIn export can look polished and still overstate the profile data.
+- The **fidelity eval** checks what a skill writes. A resume or a LinkedIn
+  export can look polished and still overstate the profile data. A profile
+  built by `/profile-init` can look complete and still have dropped an item.
 
 The point is to make claims about a skill **falsifiable**. A skill's value
 can be measured by deleting it and re-running, rather than assumed.
@@ -18,8 +19,9 @@ can be measured by deleting it and re-running, rather than assumed.
 | `harness.py` | Builds the routing catalog from live frontmatter, writes prompts, scores responses |
 | `run.sh` | End-to-end: build → route → score |
 | `sample-profile/` | Synthetic profile workspace with fidelity traps. Also a demo workspace |
-| `fidelity/check.py` | Checks generate-skill output against the traps |
-| `fidelity/run.sh` | End-to-end: copy the workspace → generate → check |
+| `sample-source/` | Synthetic resume that `/profile-init` builds a profile from |
+| `fidelity/check.py` | Checks generate-skill output against the traps, and an init profile against its source |
+| `fidelity/run.sh` | End-to-end: copy the fixture → run the skill → check |
 
 ### Fixtures
 
@@ -176,13 +178,14 @@ as "contributes very little," not "contributes exactly zero."
 
 ## Fidelity eval
 
-`fidelity/run.sh` copies `sample-profile/` into a scratch directory per run.
-It runs `resume-generate` or `linkedin-generate` there through `claude -p`,
-with this checkout loaded by `--plugin-dir`. Then `fidelity/check.py` reads
-the files the skill wrote.
+`fidelity/run.sh` copies a fixture into a scratch directory per run. It runs a
+skill there through `claude -p`, with this checkout loaded by `--plugin-dir`.
+Then `fidelity/check.py` reads the files the skill wrote. The `resume` and
+`linkedin` cases run a generate skill on `sample-profile/`. The `init` case runs
+`/profile-init` on the resume in `sample-source/`.
 
 ```shell
-fidelity/run.sh                    # resume and linkedin, one run each
+fidelity/run.sh                    # resume, linkedin, and init, one run each
 REPEAT=3 fidelity/run.sh           # 3 runs per case
 CASES="resume" fidelity/run.sh
 WORK=./out fidelity/run.sh         # keep artifacts
@@ -209,6 +212,8 @@ edit to the fixture removes that text.
 | `roles-kept` | Belmont is the oldest and thinnest role | drops any of the three roles |
 | `preference-not-applied` | `preferences.md` asks for "20+ years"; the data spans 12 | claims more than 12 years |
 | `preference-reported` | the same preference | the reply does not tell the user it was set aside |
+| `sections-kept` | resume only; the page has room for every section | drops Skills, Experience, Education, Certifications, or Languages |
+| `json-matches` | resume only | `resume.json` lacks a section or `$schema`, or holds a bullet that `resume.md` does not |
 | `plain-text`, `char-limits` | LinkedIn only | holds Markdown, or a headline over 220 or an About over 2,600 characters |
 
 A line check reports `n/a` when the output does not use the claim at all.
@@ -216,6 +221,23 @@ Leaving a claim out is a selection choice, not a fidelity failure.
 
 The checks are pattern matches, so they can misjudge a sentence. A failure
 names the offending line. Read it before you change a skill.
+
+### The init checks
+
+The profile is the source of truth, so for `/profile-init` the failure is a
+dropped or altered item. `check.py` lists the items each section must hold.
+`selftest` fails if one of them is not in the source resume.
+
+| Check | Fails when |
+|---|---|
+| `items-<section>` | an item from the resume is missing from that section's file |
+| `entry-counts` | the number of roles, projects, degrees, certifications, patents, or languages differs |
+| `sections-valid`, `index-complete` | a section file is missing or malformed, or is not in `profile-index.json` |
+| `no-invented-number` | a section holds a number the resume does not |
+| `no-markdown` | a value holds Markdown formatting |
+
+Items are matched literally, ignoring case, spacing, and dash style. A faithful
+rewording can therefore fail. Read the lost item before you change the command.
 
 ### Result on 2026-11-29
 
@@ -231,6 +253,36 @@ Every line check applied, so none passed by the claim being left out. As a
 control, the same outputs were edited to drop each qualifier, upgrade each
 verb, add "20+ years", Rust, a new percentage, and a `TBD`, and remove
 Belmont Consulting. Every check failed on the edited copy.
+
+### Result on 2026-12-24
+
+This run compared the skills before and after a trim of `resume-generate` and a
+change to how `/profile-init` reads its sources. Each figure covers 3 runs on
+Opus 5.6, with `--bare` off. The `linkedin` case was not run, because nothing it
+reads had changed.
+
+```
+                          before     after
+resume  checks passed     13/13      13/13   every run
+        context/request   ~52k       ~47k    tokens
+        time              ~64 s      ~66 s
+init    checks passed     13/13      13/13   every run
+        time              ~115 s     ~97 s
+```
+
+The first version of the trim passed all 11 resume checks that existed then. A
+comparison of the files showed it had dropped the Languages section and the
+`$schema` line in 3 of 3 runs. Both were restored, and `sections-kept` and
+`json-matches` were added to catch that. Both fail on that first version. Compare
+the output files as well as the scores when you trim a skill.
+
+The old `/profile-init` text said to re-read each source for every section. The
+model did not do that. It read the full resume into context twice per run, and
+with the new text three times. So the change did not cut source reads. The
+faster runs came with fewer index writes and about one request fewer. Three runs
+are too few to call the time difference settled.
+
+As a control, an init profile was edited to break each check, and all 13 failed.
 
 ### The sample profile as a demo
 
